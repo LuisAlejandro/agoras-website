@@ -7,7 +7,9 @@ import {
   DocsTitle,
 } from "fumadocs-ui/layouts/docs/page";
 import { createRelativeLink } from "fumadocs-ui/mdx";
+import { canonicalPath, SOCIAL_TWITTER, socialOpenGraph } from "@/lib/metadata";
 import { getMDXComponents } from "@/lib/mdx";
+import { APP_NAME } from "@/lib/site";
 import { getDocsPage, source } from "@/lib/source";
 
 /**
@@ -43,11 +45,27 @@ export function docsMetadata(slug: string[] | undefined): Metadata {
   const page = getDocsPage(slug);
   if (!page) notFound();
 
+  const title = page.data.title;
+  const fullTitle = `${title} — ${APP_NAME}`;
+  const canonical = canonicalPath(page.url);
+
   return {
-    title: page.data.title,
+    title,
     description: page.data.description,
     alternates: {
-      canonical: page.url.replace(/\/?$/, "/"),
+      canonical,
+    },
+    openGraph: {
+      ...socialOpenGraph(),
+      title: fullTitle,
+      description: page.data.description,
+      url: canonical,
+      type: "article",
+    },
+    twitter: {
+      ...SOCIAL_TWITTER,
+      title: fullTitle,
+      description: page.data.description,
     },
   };
 }
