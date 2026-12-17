@@ -5,8 +5,12 @@ import Faq from "@/app/components/faq";
 import Footer from "@/app/components/footer";
 import Header from "@/app/components/header";
 import InstallBlocks from "@/app/components/install-blocks";
+import { getLatestRelease } from "@/lib/agoras-release";
 import { FAQ_ITEMS } from "@/lib/faq";
 import { ACTIONS_REPO_URL, APP_NAME, PLATFORMS } from "@/lib/site";
+
+/** Twelve hours, the same interval as the GitHub release lookup. */
+export const revalidate = 43200;
 
 const HOME_TITLE =
   "agoras — publish and delete posts across ten social networks";
@@ -99,7 +103,9 @@ const PACKAGE_LINES: readonly CodeLine[] = [
   { text: "        └── agoras-common" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const latest = await getLatestRelease();
+
   return (
     <>
       <a className="skip-link" href="#content">
@@ -119,7 +125,14 @@ export default function HomePage() {
               and WhatsApp. Authorize once, then post, thread, upload video, or
               delete — by hand or from CI.
             </p>
-            {/* Latest-version pill arrives with the GitHub release feed. */}
+            {latest ? (
+              <p className="version-pill">
+                <Link href="/changelog/">
+                  Latest release{" "}
+                  <span className="version-pill-version">{latest.version}</span>
+                </Link>
+              </p>
+            ) : null}
             <InstallBlocks />
             <div className="actions">
               <Link className="btn btn-primary" href="/docs/installation/">
