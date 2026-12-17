@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
+import { FEATURE_BLOG } from "../lib/features.ts";
 import { acceptPrefersMarkdown } from "../lib/markdown/accept-negotiation.ts";
 import { DOC_TWIN_PATHS, hasMarkdownTwin } from "../lib/markdown/has-twin.ts";
 import {
@@ -88,7 +89,23 @@ check("a translated locale negotiates its own twins", () => {
   assert.equal(hasMarkdownTwin(["es", "docs", "installation"]), true);
   assert.equal(hasMarkdownTwin(["es", "docs", "not-a-page"]), false);
   assert.equal(hasMarkdownTwin(["es", "docs", ".."]), false);
+  // The blog publishes in English only, and an unknown prefix is not a locale.
+  assert.equal(hasMarkdownTwin(["es", "blog", "posts", "a-post"]), false);
   assert.equal(hasMarkdownTwin(["fr", "docs", "installation"]), false);
+});
+
+// The blog branch of hasMarkdownTwin is only reachable with the flag on, and
+// package.json sets it for this script. Asserted so the checks below cannot
+// pass by being unreachable.
+check("blog twin checks run with the blog flag on", () => {
+  assert.equal(FEATURE_BLOG, true);
+});
+
+check("blog files with an extension have no Markdown twin", () => {
+  assert.equal(hasMarkdownTwin(["blog", "posts", "a-post"]), true);
+  assert.equal(hasMarkdownTwin(["blog", "posts", "feed.xml"]), false);
+  assert.equal(hasMarkdownTwin(["blog", "posts", "atom.xml"]), false);
+  assert.equal(hasMarkdownTwin(["blog", "posts", "feed.json"]), false);
 });
 
 check("proxy docs mapping matches the English Markdown files", () => {

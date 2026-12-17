@@ -1,8 +1,8 @@
 /** Site-wide social metadata, declared once and shared by every page. */
 import type { Metadata } from "next";
-import { FACTS } from "@/lib/i18n/facts";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
-import { APP_NAME, SITE_URL } from "@/lib/site";
+import { FACTS } from "./i18n/facts.ts";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/locale.ts";
+import { APP_NAME, SITE_URL } from "./site.ts";
 
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
 type Twitter = NonNullable<Metadata["twitter"]>;

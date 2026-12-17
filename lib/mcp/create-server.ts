@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import packageJson from "@/package.json";
 import { DISCOVERY_SURFACES } from "@/lib/discovery/surfaces";
+import { FEATURE_BLOG } from "@/lib/features";
 import { MCP_TOOL_REGISTRY, type McpToolName } from "@/lib/mcp/tool-registry";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import { logError } from "@/lib/logger";
@@ -156,10 +157,28 @@ export async function createMcpServer(): Promise<McpServer> {
     });
   });
 
-  // Blog tool hook: once Issue #12 adds the optional blog module, register
-  // `search_blog_posts` and `get_latest_posts` here from MCP_TOOL_REGISTRY,
-  // guarded by FEATURE_BLOG and lazily importing `@/lib/blog` so deployments
-  // with the blog off never load that stack.
+  if (FEATURE_BLOG) {
+    const { getLatestPublishedPosts, searchPublishedPosts } =
+      await import("@/lib/blog");
+
+    registerTool(server, "search_blog_posts", async ({ query }) => {
+      try {
+        return textResult(await searchPublishedPosts(query ?? ""));
+      } catch (error) {
+        logError("mcp-search-blog-posts", error);
+        return toolError("Blog search is temporarily unavailable.");
+      }
+    });
+
+    registerTool(server, "get_latest_posts", async () => {
+      try {
+        return textResult(await getLatestPublishedPosts());
+      } catch (error) {
+        logError("mcp-latest-blog-posts", error);
+        return toolError("Blog posts are temporarily unavailable.");
+      }
+    });
+  }
 
   return server;
 }

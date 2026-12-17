@@ -1,4 +1,6 @@
+import { FEATURE_BLOG } from "@/lib/features";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import { logError } from "@/lib/logger";
 import { source } from "@/lib/source";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 
@@ -27,11 +29,33 @@ export async function buildLlmsFull(
         )
     )
   ).join("\n\n");
+  let postsCorpus = "";
+
+  if (FEATURE_BLOG && locale === DEFAULT_LOCALE) {
+    try {
+      const { getPublishedPostBySlug, listPublishedPosts } =
+        await import("@/lib/blog");
+      const summaries = await listPublishedPosts();
+      // ponytail: N+1 post reads; add batch accessor if volume grows.
+      const posts = await Promise.all(
+        summaries.map(({ slug }) => getPublishedPostBySlug(slug))
+      );
+      postsCorpus = posts
+        .filter((post) => post !== null)
+        .map(
+          (post) =>
+            `# ${post.title}\n\nCanonical URL: ${SITE_URL}/blog/posts/${post.slug}\nPublication date: ${post.createdAt}\n\n${post.body}`
+        )
+        .join("\n\n");
+    } catch (error) {
+      logError("build-llms-full-blog", error);
+    }
+  }
 
   const heading =
     locale === "es"
       ? `# ${APP_NAME} — Documentación completa\n\nSitio canónico: ${SITE_URL}/es/`
       : `# ${APP_NAME} — Full Documentation\n\nCanonical site: ${SITE_URL}/`;
 
-  return [heading, docsCorpus].filter(Boolean).join("\n\n");
+  return [heading, docsCorpus, postsCorpus].filter(Boolean).join("\n\n");
 }

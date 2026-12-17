@@ -1,3 +1,4 @@
+import { FEATURE_BLOG } from "@/lib/features";
 import { logError } from "@/lib/logger";
 import { resolveMarkdownTwin } from "@/lib/markdown/resolve-twin";
 import {
@@ -10,7 +11,9 @@ import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n/locale";
 
 /**
  * The pages whose Markdown twin is known at build time: the homepage and every
- * docs page, in sidebar order, in each language.
+ * docs page, in sidebar order, in each language. Blog posts join the list when
+ * the blog is on and the database answers; a build without either still serves
+ * them, rendered on request instead.
  */
 export async function generateStaticParams() {
   const published = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
@@ -27,14 +30,29 @@ export async function generateStaticParams() {
     ),
   ];
 
+  if (FEATURE_BLOG) {
+    try {
+      const { listPublishedPosts } = await import("@/lib/blog");
+      const posts = await listPublishedPosts();
+      paths.push(
+        ...posts.map((post) => ({ path: ["blog", "posts", post.slug] }))
+      );
+    } catch (error) {
+      logError("markdown-twin-static-params", error);
+    }
+  }
+
   return paths;
 }
 
 /**
  * One route for every Markdown twin.
  *
- * A path this site does not publish as Markdown is a 404 rather than an empty
- * document, so a client can tell a missing twin from a short one.
+ * Deliberately not `force-static`: a published post changes without a rebuild,
+ * so unlisted paths render on request and the cache header bounds how long a
+ * stale twin can be served. A path this site does not publish as Markdown is a
+ * 404 rather than an empty document, so a client can tell a missing twin from
+ * a short one.
  */
 export async function GET(
   request: Request,
