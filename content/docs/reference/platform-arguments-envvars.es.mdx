@@ -1,0 +1,869 @@
+---
+title: "Referencia de argumentos de plataforma y variables de entorno"
+description: "Referencia de argumentos de plataforma, variables de entorno y ejecución desatendida."
+---
+
+Este documento ofrece una referencia completa de todos los argumentos de la CLI
+y variables de entorno disponibles para cada plataforma y acción en Agoras.
+También identifica qué plataformas admiten ejecución desatendida (ejecutar
+acciones sin requerir autorización previa mediante `authorize`).
+
+## Introducción
+
+Agoras admite varias plataformas de redes sociales, cada una con mecanismos de
+autenticación y acciones disponibles diferentes. Este documento recopila:
+
+- Todos los argumentos de la CLI para cada plataforma y acción
+- Las variables de entorno correspondientes que pueden usarse en su lugar
+- Compatibilidad con ejecución desatendida (sin pasar por el paso `authorize`)
+
+**Acción authorize y almacenamiento de credenciales**
+
+Todas las plataformas admiten una acción `authorize` que almacena credenciales
+de forma segura para su uso futuro. Después de ejecutar
+`agoras <platform> authorize` con las credenciales requeridas, esas credenciales
+se guardan de forma segura y se cargan automáticamente en acciones
+posteriores. Las acciones compatibles varían según la plataforma (post, video,
+thread, like, share, delete, template, etc.) — consulta la [Matriz de
+compatibilidad de acciones](/es/docs/reference/action-support/) para ver la
+matriz completa.
+
+Puedes sobrescribir las credenciales almacenadas con variables de entorno en
+los comandos de acción y utils. Las opciones de credenciales de la CLI solo se
+aceptan en `authorize` (el comando heredado `agoras publish`, que también las
+aceptaba, se eliminó en Agoras 3.0). Las credenciales de Google Sheets para
+`schedule-run` siguen en la CLI de utils.
+
+<Callout type="info">
+
+Las acciones de publicación también aceptan `--content path.yaml` en lugar de
+los parámetros de contenido en línea. Consulta [Archivos de contenido
+YAML](/es/docs/content-files/). Cuando un archivo de contenido proporciona un
+campo de la carga útil, las variables de entorno no anulan ese campo.
+
+</Callout>
+
+<Callout type="info">
+
+`--video-url` y `--image-1` a `--image-4` aceptan una URL HTTP(s), una ruta
+local del sistema de archivos o una URI `file://` en plataformas con capacidad
+de subida. Las rutas relativas de la CLI se resuelven respecto al directorio de
+trabajo del proceso; las rutas relativas de YAML se resuelven respecto al
+directorio del archivo de contenido. Las publicaciones de fotos de TikTok, las
+imágenes fijas de Instagram y Threads requieren URL HTTP(s) públicas y
+rechazan rutas locales. Los vídeos de Instagram aceptan archivos locales
+(subida reanudable).
+
+</Callout>
+
+<Callout type="info">
+
+Los **comandos utils** (`agoras utils feed-publish`, `agoras utils
+schedule-run`) usan el mismo modelo de autenticación que las acciones de
+plataforma: ejecuta `agoras <platform> authorize` o define las variables de
+entorno de la plataforma. `schedule-run` requiere `--network` (una plataforma
+por ejecución). Los parámetros de Google Sheets usan opciones de la CLI
+`--sheets-*`; el comando heredado `agoras publish` (eliminado en Agoras 3.0)
+también aceptaba `GOOGLE_SHEETS_ID`, `GOOGLE_SHEETS_NAME`,
+`GOOGLE_SHEETS_CLIENT_EMAIL` y `GOOGLE_SHEETS_PRIVATE_KEY` desde el entorno.
+Prefiere variables de entorno antes que claves en línea en CI para que los
+valores no se expandan en los argumentos del proceso ni en los registros.
+
+</Callout>
+
+## Google Sheets (schedule-run)
+
+| Variable                     | Propósito                              |
+| ---------------------------- | -------------------------------------- |
+| `GOOGLE_SHEETS_ID`           | ID del documento de hoja de cálculo    |
+| `GOOGLE_SHEETS_NAME`         | Nombre de la hoja de trabajo           |
+| `GOOGLE_SHEETS_CLIENT_EMAIL` | Correo de la cuenta de servicio        |
+| `GOOGLE_SHEETS_PRIVATE_KEY`  | Clave privada de la cuenta de servicio |
+
+`agoras utils schedule-run` requiere que los parámetros `--sheets-*` se pasen
+en la línea de comandos; no lee estas variables de entorno
+`GOOGLE_SHEETS_*`. La ruta heredada `agoras publish --action schedule` (que
+leía las variables de entorno cuando se omitían las opciones de la CLI) se
+eliminó en Agoras 3.0.
+
+## Ejecución desatendida
+
+La **ejecución desatendida** significa ejecutar acciones sin haber ejecutado
+antes `agoras <platform> authorize`. Esto es útil para canalizaciones de CI/CD
+y scripts automatizados en los que quieres saltar por completo el paso de
+autorización.
+
+Para las plataformas OAuth 2.0 (Facebook, Instagram, LinkedIn, YouTube, TikTok,
+Threads), la ejecución desatendida requiere:
+
+- `{PLATFORM}_REFRESH_TOKEN` - El token de actualización de una autorización previa
+- Credenciales adicionales específicas de la plataforma (ID de cliente, secreto de cliente, ID de objeto, etc.) como se muestra en la tabla siguiente
+
+Para la ejecución desatendida, debes proporcionar todas las credenciales
+requeridas (token de actualización más credenciales específicas de la
+plataforma) mediante variables de entorno o argumentos de la CLI. Consulta la
+tabla siguiente para ver la lista completa de credenciales requeridas por
+plataforma.
+
+Para las plataformas no OAuth (X, Discord, Telegram, WhatsApp), ejecuta
+`agoras <platform> authorize` una vez para almacenar las credenciales, o define
+las variables de entorno de la plataforma indicadas abajo. Los comandos de
+acción de plataforma no aceptan opciones de credenciales de la CLI; usa los
+tokens almacenados o las variables de entorno.
+
+## Referencia rápida: ejecución desatendida
+
+| Plataforma | Tipo de autenticación            | Ejecución desatendida                                                                                                      |
+| ---------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| X          | OAuth 1.0a (claves API + tokens) | `TWITTER_CONSUMER_KEY`, `TWITTER_CONSUMER_SECRET`, `TWITTER_OAUTH_TOKEN`, `TWITTER_OAUTH_SECRET`                           |
+| Facebook   | OAuth 2.0                        | `FACEBOOK_OBJECT_ID`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`, `FACEBOOK_REFRESH_TOKEN`                             |
+| Instagram  | OAuth 2.0                        | `INSTAGRAM_OBJECT_ID`, `INSTAGRAM_CLIENT_ID`, `INSTAGRAM_CLIENT_SECRET`, `INSTAGRAM_REFRESH_TOKEN`                         |
+| LinkedIn   | OAuth 2.0                        | `LINKEDIN_OBJECT_ID`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, y `LINKEDIN_REFRESH_TOKEN` o `LINKEDIN_ACCESS_TOKEN` |
+| Discord    | Token de bot                     | `DISCORD_BOT_TOKEN`, `DISCORD_SERVER_NAME`, `DISCORD_CHANNEL_NAME`                                                         |
+| YouTube    | OAuth 2.0                        | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`                                                      |
+| TikTok     | OAuth 2.0                        | `TIKTOK_USERNAME`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN`                                     |
+| Threads    | OAuth 2.0                        | `THREADS_APP_ID`, `THREADS_APP_SECRET`, `THREADS_REFRESH_TOKEN`, `THREADS_USER_ID`                                         |
+| Telegram   | Token de bot                     | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`                                                                                   |
+| WhatsApp   | Token de API                     | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_RECIPIENT` (y opcionalmente `WHATSAPP_BUSINESS_ACCOUNT_ID`) |
+
+## Parámetros comunes
+
+Estos parámetros están estandarizados en todas las plataformas que los admiten:
+
+| Parámetro          | Argumento CLI | Variable de entorno                              |
+| ------------------ | ------------- | ------------------------------------------------ |
+| Contenido de texto | `--text`      | `STATUS_TEXT`                                    |
+| Enlace             | `--link`      | `STATUS_LINK`                                    |
+| Imagen 1           | `--image-1`   | `STATUS_IMAGE_URL_1`                             |
+| Imagen 2           | `--image-2`   | `STATUS_IMAGE_URL_2`                             |
+| Imagen 3           | `--image-3`   | `STATUS_IMAGE_URL_3`                             |
+| Imagen 4           | `--image-4`   | `STATUS_IMAGE_URL_4`                             |
+| URL del vídeo      | `--video-url` | `VIDEO_URL` (específica de la plataforma)        |
+| ID de publicación  | `--post-id`   | Específica de la plataforma (p. ej., `TWEET_ID`) |
+
+## X (antes Twitter)
+
+**Tipo de autenticación**: OAuth 1.0a (claves API + tokens OAuth)
+
+**Acciones**: authorize, post, video, thread, like, share, delete, delete-reply, reply, get-post, get-reply, list-posts
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--consumer-key` (CLI) / `TWITTER_CONSUMER_KEY` (ENVVAR) - Clave de consumidor de la API de X
+- `--consumer-secret` (CLI) / `TWITTER_CONSUMER_SECRET` (ENVVAR) - Secreto de consumidor de la API de X
+
+**Variables de entorno para ejecución desatendida** (no se aceptan como opciones de la CLI en `authorize`):
+
+- `TWITTER_OAUTH_TOKEN` - Token OAuth de X (se obtiene automáticamente durante la autorización interactiva)
+- `TWITTER_OAUTH_SECRET` - Secreto OAuth de X (se obtiene automáticamente durante la autorización interactiva)
+
+**Nota**: El token y el secreto OAuth se obtienen automáticamente durante el
+proceso de autorización interactiva cuando proporcionas solo tu clave y
+secreto de API. Después de ejecutar `authorize`, todas las credenciales se
+almacenan de forma segura. Las acciones posteriores (post, video, like, share,
+delete) usarán automáticamente las credenciales almacenadas y no requerirán
+parámetros de credenciales.
+
+### Acción post
+
+**Argumentos obligatorios**: ninguno (pero el contenido es obligatorio)
+
+**Argumentos opcionales**:
+
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto
+- `--link` (CLI) / `STATUS_LINK` (ENVVAR) - URL a incluir
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la primera imagen
+- `--image-2` (CLI) / `STATUS_IMAGE_URL_2` (ENVVAR) - URL de la segunda imagen
+- `--image-3` (CLI) / `STATUS_IMAGE_URL_3` (ENVVAR) - URL de la tercera imagen
+- `--image-4` (CLI) / `STATUS_IMAGE_URL_4` (ENVVAR) - URL de la cuarta imagen
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `TWITTER_CONSUMER_KEY`,
+`TWITTER_CONSUMER_SECRET`, `TWITTER_OAUTH_TOKEN` y `TWITTER_OAUTH_SECRET`.
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `TWITTER_VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--video-title` (CLI) / `TWITTER_VIDEO_TITLE` (ENVVAR) - Título/descripción del vídeo
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `TWITTER_CONSUMER_KEY`,
+`TWITTER_CONSUMER_SECRET`, `TWITTER_OAUTH_TOKEN` y `TWITTER_OAUTH_SECRET`.
+
+### Acción like
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `TWEET_ID` (ENVVAR) - ID del tweet al que dar me gusta
+
+**Argumentos opcionales**:
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `TWITTER_CONSUMER_KEY`,
+`TWITTER_CONSUMER_SECRET`, `TWITTER_OAUTH_TOKEN` y `TWITTER_OAUTH_SECRET`.
+
+### Acción share
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `TWEET_ID` (ENVVAR) - ID del tweet que retuitear/compartir
+
+**Argumentos opcionales**:
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `TWITTER_CONSUMER_KEY`,
+`TWITTER_CONSUMER_SECRET`, `TWITTER_OAUTH_TOKEN` y `TWITTER_OAUTH_SECRET`.
+
+### Acción delete
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `TWEET_ID` (ENVVAR) - ID del tweet a eliminar
+
+**Argumentos opcionales**:
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `TWITTER_CONSUMER_KEY`,
+`TWITTER_CONSUMER_SECRET`, `TWITTER_OAUTH_TOKEN` y `TWITTER_OAUTH_SECRET`.
+
+## Facebook
+
+**Tipo de autenticación**: OAuth 2.0
+
+**Acciones**: authorize, post, video, like, share, delete, delete-reply, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-1"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--client-id` (CLI) / `FACEBOOK_CLIENT_ID` (ENVVAR) - ID de cliente de la aplicación de Facebook
+- `--client-secret` (CLI) / `FACEBOOK_CLIENT_SECRET` (ENVVAR) - Secreto de cliente de la aplicación de Facebook
+- `--app-id` (CLI) / `FACEBOOK_APP_ID` (ENVVAR) - ID de la aplicación de Facebook
+- `--object-id` (CLI) / `FACEBOOK_OBJECT_ID` (ENVVAR) - ID de usuario/página de Facebook
+
+<a id="post-action-1"></a>
+
+### Acción post
+
+**Argumentos obligatorios**: ninguno en la CLI (`--object-id` no es una opción de la CLI en `post`; proporciónalo mediante la variable de entorno `FACEBOOK_OBJECT_ID` o las credenciales almacenadas)
+
+**Argumentos opcionales**:
+
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto
+- `--link` (CLI) / `STATUS_LINK` (ENVVAR) - URL a incluir
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la primera imagen
+- `--image-2` (CLI) / `STATUS_IMAGE_URL_2` (ENVVAR) - URL de la segunda imagen
+- `--image-3` (CLI) / `STATUS_IMAGE_URL_3` (ENVVAR) - URL de la tercera imagen
+- `--image-4` (CLI) / `STATUS_IMAGE_URL_4` (ENVVAR) - URL de la cuarta imagen
+
+**Ejecución desatendida**: define las variables de entorno
+`FACEBOOK_OBJECT_ID`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` y
+`FACEBOOK_REFRESH_TOKEN`.
+
+<a id="video-action-1"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `FACEBOOK_VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--video-title` (CLI) / `FACEBOOK_VIDEO_TITLE` (ENVVAR) - Título del vídeo
+- `--video-description` (CLI) / `FACEBOOK_VIDEO_DESCRIPTION` (ENVVAR) - Descripción del vídeo
+- `--video-type` (CLI) / `FACEBOOK_VIDEO_TYPE` (ENVVAR) - Tipo de vídeo
+
+**Ejecución desatendida**: define las variables de entorno
+`FACEBOOK_OBJECT_ID`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` y
+`FACEBOOK_REFRESH_TOKEN`.
+
+<a id="like-action-1"></a>
+
+### Acción like
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `FACEBOOK_POST_ID` (ENVVAR) - ID de la publicación de Facebook
+
+**Argumentos opcionales**: ninguno
+
+**Ejecución desatendida**: define las variables de entorno
+`FACEBOOK_OBJECT_ID`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` y
+`FACEBOOK_REFRESH_TOKEN`.
+
+<a id="share-action-1"></a>
+
+### Acción share
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `FACEBOOK_POST_ID` (ENVVAR) - ID de la publicación de Facebook
+
+**Argumentos opcionales**:
+
+- `--profile-id` (CLI) / `FACEBOOK_PROFILE_ID` (ENVVAR) - ID del perfil de Facebook donde se compartirá la publicación
+
+**Ejecución desatendida**: define las variables de entorno
+`FACEBOOK_OBJECT_ID`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` y
+`FACEBOOK_REFRESH_TOKEN`.
+
+<a id="delete-action-1"></a>
+
+### Acción delete
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `FACEBOOK_POST_ID` (ENVVAR) - ID de la publicación de Facebook
+
+**Argumentos opcionales**: ninguno
+
+**Ejecución desatendida**: define las variables de entorno
+`FACEBOOK_OBJECT_ID`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` y
+`FACEBOOK_REFRESH_TOKEN`.
+
+## Instagram
+
+**Tipo de autenticación**: OAuth 2.0 (usa OAuth de Facebook)
+
+**Acciones**: authorize, post, video, delete, delete-reply, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-2"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--client-id` (CLI) / `INSTAGRAM_CLIENT_ID` (ENVVAR) - ID de cliente de la aplicación de Facebook (Instagram usa OAuth de Facebook)
+- `--client-secret` (CLI) / `INSTAGRAM_CLIENT_SECRET` (ENVVAR) - Secreto de cliente de la aplicación de Facebook
+- `--object-id` (CLI) / `INSTAGRAM_OBJECT_ID` (ENVVAR) - ID de usuario de Facebook de la cuenta business de Instagram
+
+<a id="post-action-2"></a>
+
+### Acción post
+
+**Argumentos obligatorios**: ninguno en la CLI (`--object-id` no es una opción de la CLI en `post`; proporciónalo mediante la variable de entorno `INSTAGRAM_OBJECT_ID` o las credenciales almacenadas)
+
+**Argumentos opcionales**:
+
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto de la publicación
+- `--link` (CLI) / `STATUS_LINK` (ENVVAR) - URL a incluir en la publicación
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la imagen (obligatoria para publicaciones de fotos)
+
+**Ejecución desatendida**: define las variables de entorno
+`INSTAGRAM_OBJECT_ID`, `INSTAGRAM_CLIENT_ID`, `INSTAGRAM_CLIENT_SECRET` y
+`INSTAGRAM_REFRESH_TOKEN`.
+
+<a id="video-action-2"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `INSTAGRAM_VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--video-caption` (CLI) / `INSTAGRAM_VIDEO_CAPTION` (ENVVAR) - Subtítulo del vídeo
+- `--video-type` (CLI) / `INSTAGRAM_VIDEO_TYPE` (ENVVAR) - Tipo de vídeo (p. ej., REELS, STORIES)
+
+**Ejecución desatendida**: define las variables de entorno
+`INSTAGRAM_OBJECT_ID`, `INSTAGRAM_CLIENT_ID`, `INSTAGRAM_CLIENT_SECRET` y
+`INSTAGRAM_REFRESH_TOKEN`.
+
+## LinkedIn
+
+**Tipo de autenticación**: OAuth 2.0
+
+**Acciones**: authorize, post, video, like, share, delete, delete-reply, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-3"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--client-id` (CLI) / `LINKEDIN_CLIENT_ID` (ENVVAR) - ID de cliente de la aplicación de LinkedIn
+- `--client-secret` (CLI) / `LINKEDIN_CLIENT_SECRET` (ENVVAR) - Secreto de cliente de la aplicación de LinkedIn
+- `--object-id` (CLI) / `LINKEDIN_OBJECT_ID` (ENVVAR) - ID de usuario u organización de LinkedIn
+- `--scope` (CLI) - Ámbitos separados por comas que reemplazan el valor predeterminado `openid,profile,email,w_member_social` en esta ejecución de authorize (añade `w_member_social_feed` en aplicaciones que lo tengan para habilitar acciones de comentarios y respuestas)
+
+<a id="post-action-3"></a>
+
+### Acción post
+
+**Argumentos opcionales**:
+
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto
+- `--link` (CLI) / `STATUS_LINK` (ENVVAR) - URL a incluir
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la primera imagen
+
+**Ejecución desatendida**: define las variables de entorno
+`LINKEDIN_OBJECT_ID`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` y
+`LINKEDIN_REFRESH_TOKEN` o `LINKEDIN_ACCESS_TOKEN`.
+
+<a id="video-action-3"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `LINKEDIN_VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--video-title` (CLI) / `LINKEDIN_VIDEO_TITLE` (ENVVAR) - Título del vídeo
+
+**Ejecución desatendida**: define las variables de entorno
+`LINKEDIN_OBJECT_ID`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` y
+`LINKEDIN_REFRESH_TOKEN` o `LINKEDIN_ACCESS_TOKEN`.
+
+<a id="like-action-2"></a>
+
+### Acción like
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `LINKEDIN_POST_ID` (ENVVAR) - ID de la publicación de LinkedIn
+
+**Ejecución desatendida**: define las variables de entorno
+`LINKEDIN_OBJECT_ID`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` y
+`LINKEDIN_REFRESH_TOKEN` o `LINKEDIN_ACCESS_TOKEN`.
+
+<a id="share-action-2"></a>
+
+### Acción share
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `LINKEDIN_POST_ID` (ENVVAR) - ID de la publicación de LinkedIn
+
+**Ejecución desatendida**: define las variables de entorno
+`LINKEDIN_OBJECT_ID`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` y
+`LINKEDIN_REFRESH_TOKEN` o `LINKEDIN_ACCESS_TOKEN`.
+
+<a id="delete-action-2"></a>
+
+### Acción delete
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `LINKEDIN_POST_ID` (ENVVAR) - ID de la publicación de LinkedIn
+
+**Ejecución desatendida**: define las variables de entorno
+`LINKEDIN_OBJECT_ID`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` y
+`LINKEDIN_REFRESH_TOKEN` o `LINKEDIN_ACCESS_TOKEN`.
+
+## Discord
+
+**Tipo de autenticación**: token de bot
+
+**Acciones**: authorize, post, video, thread, delete, delete-reply, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-4"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--bot-token` (CLI) / `DISCORD_BOT_TOKEN` (ENVVAR) - Token del bot de Discord
+- `--server-name` (CLI) / `DISCORD_SERVER_NAME` (ENVVAR) - Nombre del servidor (gremio) de Discord
+- `--channel-name` (CLI) / `DISCORD_CHANNEL_NAME` (ENVVAR) - Nombre del canal de Discord
+
+**Nota**: Después de ejecutar `authorize`, todas las credenciales se almacenan
+de forma segura. Las acciones posteriores (post, video, delete) usarán
+automáticamente las credenciales almacenadas y no requerirán parámetros de
+credenciales.
+
+<a id="post-action-4"></a>
+
+### Acción post
+
+**Argumentos opcionales**:
+
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto
+- `--link` (CLI) / `STATUS_LINK` (ENVVAR) - URL a incluir
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la primera imagen
+- `--image-2` (CLI) / `STATUS_IMAGE_URL_2` (ENVVAR) - URL de la segunda imagen
+- `--image-3` (CLI) / `STATUS_IMAGE_URL_3` (ENVVAR) - URL de la tercera imagen
+- `--image-4` (CLI) / `STATUS_IMAGE_URL_4` (ENVVAR) - URL de la cuarta imagen
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `DISCORD_BOT_TOKEN`,
+`DISCORD_SERVER_NAME` y `DISCORD_CHANNEL_NAME`.
+
+<a id="video-action-4"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `DISCORD_VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--video-title` (CLI) / `DISCORD_VIDEO_TITLE` (ENVVAR) - Título/descripción del vídeo
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `DISCORD_BOT_TOKEN`,
+`DISCORD_SERVER_NAME` y `DISCORD_CHANNEL_NAME`.
+
+<a id="delete-action-3"></a>
+
+### Acción delete
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `DISCORD_POST_ID` (ENVVAR) - ID del mensaje de Discord
+
+**Argumentos opcionales**:
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `DISCORD_BOT_TOKEN`,
+`DISCORD_SERVER_NAME` y `DISCORD_CHANNEL_NAME`.
+
+## YouTube
+
+**Tipo de autenticación**: OAuth 2.0
+
+**Acciones**: authorize, video, like, delete, delete-reply, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-5"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--client-id` (CLI) / `YOUTUBE_CLIENT_ID` (ENVVAR) - ID de cliente OAuth de YouTube (Google)
+- `--client-secret` (CLI) / `YOUTUBE_CLIENT_SECRET` (ENVVAR) - Secreto de cliente OAuth de YouTube (Google)
+
+<a id="video-action-5"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `YOUTUBE_VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--title` (CLI) / `YOUTUBE_TITLE` (ENVVAR) - Título del vídeo
+- `--description` (CLI) / `YOUTUBE_DESCRIPTION` (ENVVAR) - Descripción del vídeo
+- `--category-id` (CLI) / `YOUTUBE_CATEGORY_ID` (ENVVAR) - ID de la categoría de YouTube
+- `--privacy` (CLI) / `YOUTUBE_PRIVACY_STATUS` (ENVVAR) - Estado de privacidad: `public`, `private` o `unlisted` (predeterminado: `private`)
+- `--keywords` (CLI) / `YOUTUBE_KEYWORDS` (ENVVAR) - Palabras clave separadas por comas
+
+**Ejecución desatendida**: define las variables de entorno
+`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` y `YOUTUBE_REFRESH_TOKEN`.
+
+<a id="like-action-3"></a>
+
+### Acción like
+
+**Argumentos obligatorios**:
+
+- `--video-id` (CLI) / `YOUTUBE_VIDEO_ID` (ENVVAR) - ID del vídeo de YouTube
+
+**Ejecución desatendida**: define las variables de entorno
+`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` y `YOUTUBE_REFRESH_TOKEN`.
+
+<a id="delete-action-4"></a>
+
+### Acción delete
+
+**Argumentos obligatorios**:
+
+- `--video-id` (CLI) / `YOUTUBE_VIDEO_ID` (ENVVAR) - ID del vídeo de YouTube
+
+**Ejecución desatendida**: define las variables de entorno
+`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` y `YOUTUBE_REFRESH_TOKEN`.
+
+## TikTok
+
+**Tipo de autenticación**: OAuth 2.0
+
+**Acciones**: authorize, post, video, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-6"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--client-key` (CLI) / `TIKTOK_CLIENT_KEY` (ENVVAR) - Clave de cliente de la aplicación de TikTok
+- `--client-secret` (CLI) / `TIKTOK_CLIENT_SECRET` (ENVVAR) - Secreto de cliente de la aplicación de TikTok
+- `--username` (CLI) / `TIKTOK_USERNAME` (ENVVAR) - Nombre de usuario de TikTok
+
+<a id="post-action-5"></a>
+
+### Acción post
+
+**Argumentos obligatorios**:
+
+- Al menos una URL de imagen usando `--image-1`, `--image-2`, `--image-3` o `--image-4`
+
+**Argumentos opcionales**:
+
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto de la publicación
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la primera imagen
+- `--image-2` (CLI) / `STATUS_IMAGE_URL_2` (ENVVAR) - URL de la segunda imagen
+- `--image-3` (CLI) / `STATUS_IMAGE_URL_3` (ENVVAR) - URL de la tercera imagen
+- `--image-4` (CLI) / `STATUS_IMAGE_URL_4` (ENVVAR) - URL de la cuarta imagen
+- `--title` (CLI) / `TIKTOK_TITLE` (ENVVAR) - Título/subtítulo de la publicación
+- `--description` (CLI) / `TIKTOK_DESCRIPTION` (ENVVAR) - Descripción/subtítulo de la publicación (máximo 4000 runas UTF-16)
+- `--privacy` (CLI) / `TIKTOK_PRIVACY_STATUS` (ENVVAR) - Privacidad desatendida (solo `SELF_ONLY`). Las acciones interactivas post/video abren un compositor local en lugar de aplicar esta opción.
+- `--allow-comments` (CLI) / `TIKTOK_ALLOW_COMMENTS` (ENVVAR) - Permitir comentarios en la publicación (predeterminado: true)
+- `--auto-add-music` (CLI) / `TIKTOK_AUTO_ADD_MUSIC` (ENVVAR) - Añadir música automáticamente a la presentación (predeterminado: false)
+- `--brand-organic` (CLI) / `TIKTOK_BRAND_ORGANIC` (ENVVAR) - Marcar contenido como promocional (muestra la etiqueta "Promotional content")
+- `--brand-content` (CLI) / `TIKTOK_BRAND_CONTENT` (ENVVAR) - Marcar contenido como colaboración pagada (muestra la etiqueta "Paid partnership")
+
+<a id="video-action-6"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `TIKTOK_VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--title` (CLI) / `TIKTOK_TITLE` (ENVVAR) - Título/subtítulo del vídeo
+- `--privacy` (CLI) / `TIKTOK_PRIVACY_STATUS` (ENVVAR) - Privacidad desatendida (solo `SELF_ONLY`). Las acciones interactivas post/video abren un compositor local en lugar de aplicar esta opción.
+- `--allow-comments` (CLI) / `TIKTOK_ALLOW_COMMENTS` (ENVVAR) - Permitir comentarios en el vídeo (predeterminado: true)
+- `--allow-duet` (CLI) / `TIKTOK_ALLOW_DUET` (ENVVAR) - Permitir que otros usuarios hagan duetos con tu vídeo (predeterminado: true)
+- `--allow-stitch` (CLI) / `TIKTOK_ALLOW_STITCH` (ENVVAR) - Permitir que otros usuarios hagan stitch con tu vídeo (predeterminado: true)
+- `--brand-organic` (CLI) / `TIKTOK_BRAND_ORGANIC` (ENVVAR) - Marcar contenido como promocional (muestra la etiqueta "Promotional content")
+- `--brand-content` (CLI) / `TIKTOK_BRAND_CONTENT` (ENVVAR) - Marcar contenido como colaboración pagada (muestra la etiqueta "Paid partnership")
+
+**Ejecución desatendida**: define las variables de entorno
+`TIKTOK_USERNAME`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` y
+`TIKTOK_REFRESH_TOKEN`.
+
+## Threads
+
+**Tipo de autenticación**: OAuth 2.0
+
+**Acciones**: authorize, post, video, thread, share, delete, delete-reply, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-7"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--app-id` (CLI) / `THREADS_APP_ID` (ENVVAR) - ID de la aplicación de Threads (Meta)
+- `--app-secret` (CLI) / `THREADS_APP_SECRET` (ENVVAR) - Secreto de la aplicación de Threads (Meta)
+
+<a id="post-action-6"></a>
+
+### Acción post
+
+**Argumentos opcionales**:
+
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto
+- `--link` (CLI) / `STATUS_LINK` (ENVVAR) - URL a incluir
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la primera imagen
+- `--image-2` (CLI) / `STATUS_IMAGE_URL_2` (ENVVAR) - URL de la segunda imagen
+- `--image-3` (CLI) / `STATUS_IMAGE_URL_3` (ENVVAR) - URL de la tercera imagen
+- `--image-4` (CLI) / `STATUS_IMAGE_URL_4` (ENVVAR) - URL de la cuarta imagen
+
+**Ejecución desatendida**: define las variables de entorno `THREADS_APP_ID`,
+`THREADS_APP_SECRET`, `THREADS_REFRESH_TOKEN` y `THREADS_USER_ID`.
+
+<a id="video-action-7"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `THREADS_VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--video-title` (CLI) / `THREADS_VIDEO_TITLE` (ENVVAR) - Subtítulo/descripción del vídeo
+
+**Ejecución desatendida**: define las variables de entorno `THREADS_APP_ID`,
+`THREADS_APP_SECRET`, `THREADS_REFRESH_TOKEN` y `THREADS_USER_ID`.
+
+<a id="share-action-3"></a>
+
+### Acción share
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `THREADS_POST_ID` (ENVVAR) - ID de la publicación de Threads
+
+**Ejecución desatendida**: define las variables de entorno `THREADS_APP_ID`,
+`THREADS_APP_SECRET`, `THREADS_REFRESH_TOKEN` y `THREADS_USER_ID`.
+
+## Telegram
+
+**Tipo de autenticación**: token de bot
+
+**Acciones**: authorize, post, video, delete, delete-reply, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-8"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--bot-token` (CLI) / `TELEGRAM_BOT_TOKEN` (ENVVAR) - Token del bot de Telegram obtenido de @BotFather
+- `--chat-id` (CLI) / `TELEGRAM_CHAT_ID` (ENVVAR) - ID del chat de destino (usuario, grupo o canal)
+
+**Nota**: Después de ejecutar `authorize`, todas las credenciales se almacenan
+de forma segura. Las acciones posteriores (post, video, delete) usarán
+automáticamente las credenciales almacenadas y no requerirán parámetros de
+credenciales.
+
+<a id="post-action-7"></a>
+
+### Acción post
+
+**Argumentos opcionales**:
+
+- `--parse-mode` (CLI) / `TELEGRAM_PARSE_MODE` (ENVVAR) - Modo de análisis del mensaje: `HTML`, `Markdown`, `MarkdownV2` o `None` (predeterminado: `HTML`)
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto
+- `--link` (CLI) / `STATUS_LINK` (ENVVAR) - URL a incluir
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la primera imagen
+- `--image-2` (CLI) / `STATUS_IMAGE_URL_2` (ENVVAR) - URL de la segunda imagen
+- `--image-3` (CLI) / `STATUS_IMAGE_URL_3` (ENVVAR) - URL de la tercera imagen
+- `--image-4` (CLI) / `STATUS_IMAGE_URL_4` (ENVVAR) - URL de la cuarta imagen
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `TELEGRAM_BOT_TOKEN` y
+`TELEGRAM_CHAT_ID`.
+
+<a id="video-action-8"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--video-url` (CLI) / `VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--video-title` (CLI) / `VIDEO_TITLE` (ENVVAR) - Título/descripción del vídeo
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `TELEGRAM_BOT_TOKEN` y
+`TELEGRAM_CHAT_ID`.
+
+<a id="delete-action-5"></a>
+
+### Acción delete
+
+**Argumentos obligatorios**:
+
+- `--post-id` (CLI) / `TELEGRAM_MESSAGE_ID` (ENVVAR) - ID del mensaje de Telegram
+
+**Argumentos opcionales**:
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `TELEGRAM_BOT_TOKEN` y
+`TELEGRAM_CHAT_ID`.
+
+## WhatsApp
+
+**Tipo de autenticación**: token de API
+
+**Acciones**: authorize, post, video, template, reply, get-post, get-reply, list-posts
+
+<a id="authorize-action-9"></a>
+
+### Acción authorize
+
+**Argumentos obligatorios**:
+
+- `--access-token` (CLI) / `WHATSAPP_ACCESS_TOKEN` (ENVVAR) - Token de acceso de la API Graph de Meta
+- `--phone-number-id` (CLI) / `WHATSAPP_PHONE_NUMBER_ID` (ENVVAR) - ID del número de teléfono de WhatsApp Business
+
+**Argumentos opcionales**:
+
+- `--business-account-id` (CLI) / `WHATSAPP_BUSINESS_ACCOUNT_ID` (ENVVAR) - ID de la cuenta de WhatsApp Business
+
+**Nota**: Después de ejecutar `authorize`, las credenciales (access-token,
+phone-number-id, business-account-id) se almacenan de forma segura. Las acciones
+posteriores usarán automáticamente las credenciales almacenadas. Sin embargo,
+`--recipient` sigue siendo obligatorio para las acciones de mensajería, ya que
+varía en cada mensaje y no se almacena durante la autorización.
+
+<a id="post-action-8"></a>
+
+### Acción post
+
+**Argumentos obligatorios**:
+
+- `--recipient` (CLI) / `WHATSAPP_RECIPIENT` (ENVVAR) - Número de teléfono del destinatario en formato E.164 (p. ej., +1234567890)
+
+**Argumentos opcionales**:
+
+- `--text` (CLI) / `STATUS_TEXT` (ENVVAR) - Contenido de texto
+- `--link` (CLI) / `STATUS_LINK` (ENVVAR) - URL a incluir
+- `--image-1` (CLI) / `STATUS_IMAGE_URL_1` (ENVVAR) - URL de la primera imagen
+- `--image-2` (CLI) / `STATUS_IMAGE_URL_2` (ENVVAR) - URL de la segunda imagen
+- `--image-3` (CLI) / `STATUS_IMAGE_URL_3` (ENVVAR) - URL de la tercera imagen
+- `--image-4` (CLI) / `STATUS_IMAGE_URL_4` (ENVVAR) - URL de la cuarta imagen
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `WHATSAPP_ACCESS_TOKEN`,
+`WHATSAPP_PHONE_NUMBER_ID` y `WHATSAPP_RECIPIENT`.
+
+<a id="video-action-9"></a>
+
+### Acción video
+
+**Argumentos obligatorios**:
+
+- `--recipient` (CLI) / `WHATSAPP_RECIPIENT` (ENVVAR) - Número de teléfono del destinatario en formato E.164
+- `--video-url` (CLI) / `VIDEO_URL` (ENVVAR) - URL del archivo de vídeo
+
+**Argumentos opcionales**:
+
+- `--video-title` (CLI) / `VIDEO_TITLE` (ENVVAR) - Título/descripción del vídeo
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `WHATSAPP_ACCESS_TOKEN`,
+`WHATSAPP_PHONE_NUMBER_ID` y `WHATSAPP_RECIPIENT`.
+
+### Acción template
+
+**Argumentos obligatorios**:
+
+- `--recipient` (CLI) / `WHATSAPP_RECIPIENT` (ENVVAR) - Número de teléfono del destinatario en formato E.164
+- `--template-name` (CLI) / `WHATSAPP_TEMPLATE_NAME` (ENVVAR) - Nombre de la plantilla preaprobada
+
+**Argumentos opcionales**:
+
+- `--language-code` (CLI) / `WHATSAPP_TEMPLATE_LANGUAGE` (ENVVAR) - Código de idioma (formato ISO 639-1, predeterminado: en)
+- `--template-components` (CLI) / `WHATSAPP_TEMPLATE_COMPONENTS` (ENVVAR) - Componentes de la plantilla como cadena JSON
+
+**Ejecución desatendida**: ejecuta `authorize` una vez para almacenar las
+credenciales, o define las variables de entorno `WHATSAPP_ACCESS_TOKEN`,
+`WHATSAPP_PHONE_NUMBER_ID` y `WHATSAPP_RECIPIENT`.
+
+## Patrones de nombres de variables de entorno
+
+Las variables de entorno siguen estos patrones:
+
+- **Tokens de actualización OAuth 2.0**: `{PLATFORM}_REFRESH_TOKEN`
+- **Credenciales de plataforma**: `{PLATFORM}_{CREDENTIAL_TYPE}` (p. ej., `TWITTER_CONSUMER_KEY`, `DISCORD_BOT_TOKEN`)
+- **Contenido común**: `STATUS_TEXT`, `STATUS_LINK`, `STATUS_IMAGE_URL_1`, etc.
+- **Específicas de plataforma**: los parámetros específicos de plataforma usan el prefijo de la plataforma (p. ej., `YOUTUBE_TITLE`, `TIKTOK_PRIVACY_STATUS`)
+
+## Véase también
+
+- [Referencia completa de parámetros](/es/docs/reference/parameters/) - Referencia completa de parámetros
+- [Matriz de compatibilidad de acciones](/es/docs/reference/action-support/) - Matriz de compatibilidad de acciones por plataforma
+- Guías de credenciales específicas de cada plataforma en la sección [Configuración de credenciales](/es/docs/usage/)

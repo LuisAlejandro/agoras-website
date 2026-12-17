@@ -1,0 +1,283 @@
+---
+title: "Uso de TikTok"
+description: "Publica vídeos y presentaciones de fotos en TikTok mediante la API de publicación de contenido."
+---
+
+TikTok es una plataforma social de vídeos de formato corto que permite a los
+usuarios crear y compartir vídeos con diversos efectos, filtros y música.
+Agoras puede publicar vídeos, presentaciones de fotos y programar contenido en
+TikTok usando la [API oficial de TikTok para desarrolladores](https://developers.tiktok.com/).
+
+**Importante**: TikTok requiere autenticación OAuth 2.0 y aprobación de la
+aplicación. Primero debes crear una aplicación de TikTok para desarrolladores y
+conseguir su aprobación antes de usar estas funciones. Las acciones like, share
+y delete no son compatibles con la API de TikTok.
+
+## Credenciales necesarias
+
+Antes de usar Agoras con TikTok, deberás extraer manualmente las siguientes
+credenciales de tu aplicación de TikTok para desarrolladores. Estas
+credenciales son necesarias para la autenticación OAuth 2.0 y la publicación de
+contenido.
+
+- **Clave de cliente** (`TIKTOK_CLIENT_KEY`): la clave de cliente (ID de aplicación) de tu aplicación de TikTok, usada como identificador de cliente OAuth
+- **Secreto de cliente** (`TIKTOK_CLIENT_SECRET`): el secreto de cliente de tu aplicación de TikTok, usado para la autenticación OAuth
+- **Nombre de usuario** (`TIKTOK_USERNAME`): tu nombre de usuario de TikTok (el handle sin el símbolo @) de la cuenta en la que quieres publicar
+
+Consulta [Credenciales de TikTok](/es/docs/credentials/tiktok/) para ver
+instrucciones detalladas sobre cómo crear una aplicación de TikTok para
+desarrolladores, conseguir su aprobación y obtener estas credenciales.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación OAuth 2.0 (primer paso obligatorio)
+- `video` - Subir vídeos a TikTok
+- `post` - Crear publicaciones de presentación de fotos
+- `reply` - Responder a un comentario (solo CLI; el entorno lanza no compatible)
+- `get-post` - Leer una publicación/mensaje por ID (solo CLI; el entorno lanza no compatible)
+- `get-reply` - Leer una respuesta/comentario por ID (solo CLI; el entorno lanza no compatible)
+- `list-posts` - Listar publicaciones recientes (solo CLI; el entorno lanza no compatible)
+
+<Callout type="info">
+
+Los subcomandos `get-post`, `get-reply` y `list-posts` existen por uniformidad
+de la CLI con otras plataformas, pero TikTok no tiene una API oficial de
+lectura de publicaciones arbitrarias. Invocar estas acciones lanza un error de
+no compatible en tiempo de ejecución. La acción `reply` también aparece por
+uniformidad de la CLI pero no está implementada en tiempo de ejecución.
+Consulta la [Matriz de compatibilidad de
+acciones](/es/docs/reference/action-support/).
+
+</Callout>
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" de OAuth 2.0
+
+</Callout>
+
+Antes de poder publicar contenido en TikTok, debes autorizar a Agoras para
+acceder a tu cuenta de TikTok. Este es un proceso de configuración único que
+usa la autenticación OAuth 2.0. Necesitarás las credenciales de tu aplicación
+de desarrollador de TikTok (lee cómo obtenerlas
+[aquí](/es/docs/credentials/tiktok/)).
+
+```bash
+agoras tiktok authorize \
+  --client-key "${TIKTOK_CLIENT_KEY}" \
+  --client-secret "${TIKTOK_CLIENT_SECRET}" \
+  --username "${TIKTOK_USERNAME}"
+```
+
+Esto hará lo siguiente:
+
+1. Abrir tu navegador en la página de autorización OAuth de TikTok
+2. Pedirte que concedas permisos a Agoras
+3. Capturar automáticamente el código de autorización
+4. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de una autorización correcta, tu token de actualización se almacenará
+localmente y se usará para futuras solicitudes. Las credenciales se renuevan
+automáticamente cuando es necesario.
+
+Para entornos de CI/CD, consulta [Credenciales de TikTok](/es/docs/credentials/tiktok/)
+para ver la configuración de ejecución desatendida.
+
+## Compartir en TikTok (publicación y vídeo interactivos)
+
+Los comandos interactivos `agoras tiktok post` y `agoras tiktok video` (stdin
+TTY, `CI` sin definir) abren una página local de Share-to-TikTok **antes** de
+`init/` de Direct Post. Authorize sigue usando `https://localhost:3456/callback`
+(HTTPS). El compositor se enlaza por HTTP en `127.0.0.1` con un puerto efímero
+distinto y siempre imprime la URL.
+
+En esa página eliges privacidad (sin valor predeterminado), interacciones y
+divulgación comercial, y luego confirmas. Las URL de medios permanecen en la
+CLI (`PULL_FROM_URL` o `FILE_UPLOAD` local); no se toman del formulario. Los
+archivos de vídeo locales se previsualizan desde el servidor de bucle local del
+compositor para que Publish pueda permanecer habilitado.
+
+```bash
+agoras tiktok video \
+  --video-url "${TIKTOK_VIDEO_URL}" \
+  --title "${TIKTOK_TITLE}"
+```
+
+```bash
+agoras tiktok post \
+  --title "${TIKTOK_TITLE}" \
+  --image-1 "${IMAGE_URL_1}" \
+  --image-2 "${IMAGE_URL_2}"
+```
+
+Parámetros de interacción opcionales (se aplican cuando se definen):
+
+- `--allow-comments` — permitir comentarios (post y video; predeterminado: true).
+- `--allow-duet` — permitir que otros usuarios hagan duetos con tu vídeo (solo video; predeterminado: true).
+- `--allow-stitch` — permitir que otros usuarios hagan stitch con tu vídeo (solo video; predeterminado: true).
+- `--auto-add-music` — añadir música automáticamente a la presentación (solo post; predeterminado: false).
+- `--description` — descripción/subtítulo de la publicación (solo post; máximo 4000 runas UTF-16).
+
+<Callout type="info">
+
+Debes ejecutar `agoras tiktok authorize` primero. Canalizar stdout (por
+ejemplo `| jq`) no omite el compositor. `last-from-feed`, `random-from-feed` y
+`schedule` nunca lo abren.
+
+</Callout>
+
+## Publicaciones privadas desatendidas
+
+Cuando stdin no es un TTY o `CI` está definido, Agoras usa la ruta de opciones.
+Solo se permite `SELF_ONLY` (`--privacy` omitido toma `SELF_ONLY` por defecto).
+Público, amigos y seguidores fallan de forma segura. `--brand-organic` y
+`--brand-content` se rechazan; la divulgación comercial es solo del compositor.
+
+```bash
+agoras tiktok post \
+  --title "${TIKTOK_TITLE}" \
+  --image-1 "${IMAGE_URL_1}" \
+  --privacy SELF_ONLY
+```
+
+Valores de privacidad que el compositor puede ofrecer (según
+`creator_info` en vivo):
+
+- `PUBLIC_TO_EVERYONE`: Todos
+- `MUTUAL_FOLLOW_FRIENDS`: Amigos
+- `FOLLOWER_OF_CREATOR`: Seguidores
+- `SELF_ONLY`: Solo yo
+
+**Nota**: las opciones de dueto y stitch no están disponibles para
+publicaciones de fotos.
+
+## Publicar en TikTok el último vídeo de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de vídeo se extraerá de los enclosures del feed y el
+título se usará como subtítulo de TikTok.
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de vídeo tenga el formato adecuado.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras utils feed-publish \
+  --network tiktok \
+  --mode last \
+  --feed-url "${FEED_URL}" \
+  --max-count "${MAX_COUNT}" \
+  --post-lookback "${POST_LOOKBACK}"
+```
+
+## Publicar en TikTok un vídeo aleatorio de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de vídeo se
+extraerá de los enclosures del feed y el título se usará como subtítulo de
+TikTok.
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de vídeo tenga el formato adecuado.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras utils feed-publish \
+  --network tiktok \
+  --mode random \
+  --feed-url "${FEED_URL}" \
+  --max-post-age "${MAX_POST_AGE}"
+```
+
+## Programación con Google Sheets
+
+Agoras puede programar publicaciones de TikTok usando Google Sheets. Esto te
+permite planificar y automatizar la publicación de vídeos.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network tiktok \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "TikTok" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras tiktok authorize` primero antes de usar este comando.
+
+</Callout>
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `tiktok_video_url`: URL del archivo de vídeo
+- `tiktok_title`: título/subtítulo del vídeo
+- `tiktok_privacy_status`: privacidad desatendida; solo se publica `SELF_ONLY` sin el compositor
+- `allow_comments`: permitir comentarios (`TRUE` o `FALSE`)
+- `allow_duet`: permitir duetos (`TRUE` o `FALSE`)
+- `allow_stitch`: permitir stitches (`TRUE` o `FALSE`)
+- `is_brand_organic`: marcar como contenido promocional (`TRUE` o `FALSE`)
+- `is_brand_content`: marcar como colaboración pagada (`TRUE` o `FALSE`)
+- `auto_add_music`: añadir música automáticamente (`TRUE` o `FALSE`)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+tiktok_video_url,tiktok_title,tiktok_privacy_status,allow_comments,allow_duet,allow_stitch,is_brand_organic,is_brand_content,auto_add_music,date,hour,state
+"https://example.com/video.mp4","My awesome TikTok video","SELF_ONLY","TRUE","TRUE","TRUE","FALSE","FALSE","FALSE","21-11-2022","17","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network tiktok` para procesar publicaciones de TikTok desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)
+
+### Contenido de marca y contenido promocional
+
+La divulgación comercial se establece en la página interactiva
+Share-to-TikTok (Your Brand / Branded Content más el texto de consentimiento
+de TikTok). `--brand-organic` y `--brand-content` desatendidos se rechazan. El
+contenido de marca no puede combinarse con Solo yo (`SELF_ONLY`).
+
+### Limitaciones
+
+- **Formatos de archivo**: los vídeos deben ser MP4, MOV o WebM. Las imágenes deben ser JPEG o PNG.
+- **Duración del vídeo**: limitada por la duración máxima de vídeo de tu cuenta (varía según el tipo de cuenta)
+- **Sin interacciones directas**: las acciones like, share y delete no son compatibles con la API de TikTok
+- **OAuth obligatorio**: todas las acciones requieren pasar por el flujo de autorización OAuth
+- **Aprobación de la aplicación**: tu aplicación de desarrollador de TikTok debe estar aprobada para uso en producción
+
+### Obtener el ID de tu publicación
+
+Cuando creas una publicación de TikTok con Agoras, se imprimirá el ID de
+publicación (en formato JSON) en la consola:
+
+```bash
+$ agoras tiktok video \
+      --video-url "https://example.com/video.mp4" \
+      --title "My awesome video"
+$ {"id":"NNNNNNNNNNN"}
+```
+
+`NNNNNNNNNNN` es el ID de publicación que puede usarse para seguir el estado
+de la publicación.

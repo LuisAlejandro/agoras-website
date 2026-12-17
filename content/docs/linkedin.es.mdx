@@ -1,0 +1,305 @@
+---
+title: "Uso de LinkedIn"
+description: "Publica posts y vídeos en LinkedIn, da me gusta, comparte, elimina y programa contenido."
+---
+
+LinkedIn es una red social para profesionales. Es un gran lugar para compartir
+tu contenido y conectar con otros profesionales. Agoras usa el [cliente oficial
+de la API de LinkedIn](https://github.com/linkedin-developers/linkedin-api-python-client#linkedin-api-python-client)
+para publicar contenido en tu nombre. Actualmente, Agoras admite las siguientes
+acciones: authorize, publicar un post, dar me gusta a un post, compartir un
+post, eliminar un post, publicar la última URL de un feed RSS, publicar una URL
+aleatoria de un feed RSS y programar un post (usando una hoja de cálculo de
+Google).
+
+## Credenciales necesarias
+
+Antes de usar Agoras con LinkedIn, deberás extraer manualmente las siguientes
+credenciales de tu aplicación de LinkedIn en el Portal de desarrolladores de
+LinkedIn. Estas credenciales son necesarias para la autenticación OAuth 2.0.
+
+- **ID de cliente** (`LINKEDIN_CLIENT_ID`): el identificador de cliente de tu aplicación de LinkedIn para la autenticación OAuth
+- **Secreto de cliente** (`LINKEDIN_CLIENT_SECRET`): el secreto de cliente de tu aplicación de LinkedIn para la autenticación OAuth
+- **ID de objeto** (`LINKEDIN_OBJECT_ID`): el ID de usuario u organización de LinkedIn como el que quieres publicar
+
+Consulta [Credenciales de LinkedIn](/es/docs/credentials/linkedin/) para ver
+instrucciones detalladas sobre cómo crear una aplicación de LinkedIn y obtener
+estas credenciales.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación OAuth 2.0 (primer paso obligatorio)
+- `post` - Crear publicaciones de texto e imágenes (hasta 1 imagen)
+- `video` - Subir vídeos
+- `like` - Dar me gusta a publicaciones
+- `share` - Compartir publicaciones
+- `delete` - Eliminar tus propias publicaciones
+- `reply` - Comentar en una publicación
+- `delete-reply` - Eliminar un comentario que publicaste (requiere `--post-id` y `--parent-post-id`)
+- `get-post` - Leer una publicación por URN (`--post-id`)
+- `get-reply` - Leer un comentario por ID (ID de comentario en `--post-id` más `--parent-post-id` obligatorio con el URN del post padre)
+- `list-posts` - Listar publicaciones recientes del usuario autenticado
+
+<Callout type="info">
+
+`get-reply` y `delete-reply` de LinkedIn necesitan el URN del post padre en
+`--parent-post-id` (asignado a `linkedin_parent_post_id`). La salida correcta
+de `get-reply` incluye `metadata.parent_post_id`.
+
+</Callout>
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" de OAuth 2.0
+
+</Callout>
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+cuenta de LinkedIn:
+
+```bash
+agoras linkedin authorize \
+  --client-id "${LINKEDIN_CLIENT_ID}" \
+  --client-secret "${LINKEDIN_CLIENT_SECRET}" \
+  --object-id "${LINKEDIN_OBJECT_ID}"
+```
+
+Esto hará lo siguiente:
+
+1. Abrir tu navegador en la página de autorización OAuth de LinkedIn
+2. Pedirte que concedas permisos a Agoras
+3. Capturar automáticamente el código de autorización
+4. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar tokens.
+Las credenciales se renuevan automáticamente cuando es necesario.
+
+Para entornos de CI/CD, consulta [Credenciales de LinkedIn](/es/docs/credentials/linkedin/)
+para ver la configuración de ejecución desatendida.
+
+## Publicar un post de LinkedIn
+
+Este comando publicará un post en tu cuenta de LinkedIn. `--text` es el texto
+de tu post y puede contener URL que se formatearán como enlaces clicables. Un
+post de LinkedIn puede tener un máximo de 3000 caracteres, así que cuidado de
+no excederlo. También puedes añadir una sola imagen en tu post usando
+`--image-1`, que debe ser una URL que apunte a una imagen descargable.
+
+<Callout type="info" title="Cambiado en 1.1.1">
+
+Se añadió compatibilidad con el parámetro `--link`. Si quieres añadir un enlace
+a tu post, puedes usar este parámetro. Se incrustará una vista previa del
+enlace en el post. Si quieres añadir un enlace sin vista previa, puedes
+añadirlo al parámetro `--text`. Advertencia: si añades un enlace usando
+`--link` y también añades imágenes usando cualquiera de los parámetros
+`--image-X`, las imágenes se ignorarán.
+
+</Callout>
+
+<Callout type="info">
+
+Debes ejecutar `agoras linkedin authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras linkedin post \
+  --text "${STATUS_TEXT}" \
+  --link "${STATUS_LINK}" \
+  --image-1 "${IMAGE_URL_1}"
+```
+
+## Dar me gusta a un post de LinkedIn
+
+Este comando dará "me gusta" a un post identificado por `--post-id` (lee cómo
+obtener el ID de un post [aquí](/es/docs/linkedin/#how-to-get-linkedin-post-id)).
+
+<Callout type="info">
+
+Debes ejecutar `agoras linkedin authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras linkedin like \
+  --post-id "${LINKEDIN_POST_ID}"
+```
+
+## Compartir un post de LinkedIn
+
+Este comando tomará un post identificado por `--post-id` (lee cómo obtener el
+ID de un post [aquí](/es/docs/linkedin/#how-to-get-linkedin-post-id)) y lo
+compartirá con tu cuenta.
+
+<Callout type="info">
+
+Debes ejecutar `agoras linkedin authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras linkedin share \
+  --post-id "${LINKEDIN_POST_ID}"
+```
+
+## Eliminar un post de LinkedIn
+
+Este comando eliminará un post identificado por `--post-id` (lee cómo obtener
+el ID de un post [aquí](/es/docs/linkedin/#how-to-get-linkedin-post-id)).
+Ten en cuenta que solo puedes eliminar publicaciones que tú hayas publicado.
+
+<Callout type="info">
+
+Debes ejecutar `agoras linkedin authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras linkedin delete \
+  --post-id "${LINKEDIN_POST_ID}"
+```
+
+## Publicar en LinkedIn la última URL de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de la publicación consistirá en el título y el enlace
+de la entrada del feed.
+
+<Callout type="info">
+
+Debes ejecutar `agoras linkedin authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+      --network "linkedin" \
+      --mode "last" \
+      --feed-url "${FEED_URL}" \
+      --max-count "${MAX_COUNT}" \
+      --post-lookback "${POST_LOOKBACK}"
+```
+
+## Publicar en LinkedIn una URL aleatoria de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de la
+publicación consistirá en el título y el enlace de la entrada del feed.
+
+<Callout type="info">
+
+Debes ejecutar `agoras linkedin authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+      --network "linkedin" \
+      --mode "random" \
+      --feed-url "${FEED_URL}" \
+      --max-post-age "${MAX_POST_AGE}"
+```
+
+## Programación con Google Sheets
+
+Agoras puede programar publicaciones de LinkedIn usando Google Sheets. Esto te
+permite planificar y automatizar la publicación de contenido.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network linkedin \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "LinkedIn" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras linkedin authorize` primero antes de usar este comando.
+
+</Callout>
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `status_text`: contenido de texto de la publicación
+- `status_link`: URL a incluir en la publicación
+- `status_image_url_1` a `status_image_url_4`: URL de imágenes (opcional)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+status_text,status_link,status_image_url_1,status_image_url_2,status_image_url_3,status_image_url_4,date,hour,state
+"This is a test linkedin post","https://agoras.dev/en/latest/","https://pbs.twimg.com/media/Ej3d42zXsAEfDCr?format=jpg","https://pbs.twimg.com/media/Ej3d42zXsAEfDCr?format=jpg","","","21-11-2022","17","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network linkedin` para procesar publicaciones de LinkedIn desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)
+
+<a id="how-to-get-linkedin-post-id"></a>
+
+### Cómo obtener el parámetro --linkedin-post-id
+
+El parámetro de ID de publicación de LinkedIn es necesario para dar me gusta,
+compartir y eliminar publicaciones. Hay dos maneras de obtenerlo, una yendo
+directamente al sitio web de LinkedIn y la otra usando agoras. Ten en cuenta
+que hay dos formas de IDs de publicación, una tiene la forma
+`urn:li:activity:NNNNNNNNNNN` y la otra tiene la forma
+`urn:li:share:NNNNNNNNNNN`. Ambas son válidas y pueden usarse en agoras.
+
+## Extraerlo del sitio web de LinkedIn
+
+Puedes extraerlo de la URL de la publicación:
+
+```text
+https://www.linkedin.com/feed/update/urn:li:activity:NNNNNNNNNNN
+```
+
+`urn:li:activity:NNNNNNNNNNN` es el ID de la publicación.
+
+## Usar Agoras
+
+Cuando creas un post de LinkedIn con Agoras, se imprimirá el ID de la
+publicación (en formato JSON) en la consola. Puedes copiarlo desde ahí y usarlo
+en otros comandos. Por ejemplo:
+
+```bash
+$ agoras linkedin post \
+      --text "This is a test post"
+$ {"id":"urn:li:share:NNNNNNNNNNN"}
+```
+
+`urn:li:share:NNNNNNNNNNN` es el ID de la publicación.

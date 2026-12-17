@@ -1,0 +1,305 @@
+---
+title: "Uso de WhatsApp"
+description: "Envía mensajes de texto, imagen, vídeo y plantilla de WhatsApp mediante la API Business."
+---
+
+<Callout type="info">
+
+Agoras usa `agoras whatsapp` para las operaciones de la API de WhatsApp
+Business. Consulta la [guía de migración](/es/docs/migration/) para actualizar
+desde `agoras publish`.
+
+</Callout>
+
+La API de WhatsApp Business es la API oficial de Meta para enviar mensajes a
+través de WhatsApp. Agoras puede enviar mensajes de texto, imágenes, vídeos y
+mensajes de plantilla a destinatarios de WhatsApp usando la [API Graph oficial
+de Meta](https://developers.facebook.com/docs/graph-api).
+
+**Importante**: la API de WhatsApp Business requiere una cuenta de desarrollador
+de Meta, una cuenta de WhatsApp Business y la verificación de un número de
+teléfono. Para uso en producción, se requiere la verificación empresarial.
+Debes especificar un número de teléfono de destinatario en formato E.164 para
+todas las operaciones de envío de mensajes. Las funcionalidades de me gusta,
+compartir y eliminar no son compatibles con Agoras para WhatsApp.
+
+## Credenciales necesarias
+
+Antes de usar Agoras con WhatsApp, deberás extraer manualmente las siguientes
+credenciales de tu cuenta de desarrollador de Meta y de tu cuenta de WhatsApp
+Business. Estas credenciales son necesarias para la autenticación de la API y
+el envío de mensajes.
+
+- **Token de acceso** (`WHATSAPP_ACCESS_TOKEN`): token de acceso de la API Graph de Meta para la API de WhatsApp Business, obtenido del panel de tu aplicación de Meta
+- **ID del número de teléfono** (`WHATSAPP_PHONE_NUMBER_ID`): el identificador único de tu número de teléfono de WhatsApp Business registrado
+- **Destinatario** (`WHATSAPP_RECIPIENT`): el número de teléfono del destinatario en formato E.164 (p. ej., +1234567890) - obligatorio para cada mensaje
+- **ID de cuenta business** (`WHATSAPP_BUSINESS_ACCOUNT_ID`): identificador opcional de tu cuenta de WhatsApp Business, necesario para algunas funciones avanzadas
+
+Consulta [Credenciales de WhatsApp](/es/docs/credentials/whatsapp/) para ver
+instrucciones detalladas sobre cómo configurar una cuenta de desarrollador de
+Meta, crear una cuenta de WhatsApp Business, registrar un número de teléfono y
+obtener estas credenciales.
+
+Para entornos de CI/CD, consulta [Credenciales de WhatsApp](/es/docs/credentials/whatsapp/)
+para ver la configuración de ejecución desatendida.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación de la API (primer paso obligatorio)
+- `post` - Enviar mensajes de texto con enlaces e imágenes (hasta 4 imágenes)
+- `video` - Enviar mensajes de vídeo
+- `template` - Enviar mensajes de plantilla preaprobados
+- `reply` - Responder a un mensaje
+- `get-post` - Leer una publicación/mensaje por ID (solo CLI; el entorno lanza no compatible)
+- `get-reply` - Leer una respuesta/comentario por ID (solo CLI; el entorno lanza no compatible)
+- `list-posts` - Listar mensajes recientes (solo CLI; el entorno lanza no compatible)
+
+<Callout type="info">
+
+Los subcomandos `get-post`, `get-reply` y `list-posts` existen por uniformidad
+de la CLI con otras plataformas, pero la Cloud API de WhatsApp no lee mensajes
+por ID. Invocar estas acciones lanza un error de no compatible en tiempo de
+ejecución. Consulta la [Matriz de compatibilidad de
+acciones](/es/docs/reference/action-support/).
+
+</Callout>
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" con token de acceso
+
+</Callout>
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+API de WhatsApp Business:
+
+```bash
+agoras whatsapp authorize \
+  --access-token "${WHATSAPP_ACCESS_TOKEN}" \
+  --phone-number-id "${WHATSAPP_PHONE_NUMBER_ID}"
+```
+
+Esto hará lo siguiente:
+
+1. Validar tu token de acceso y el ID del número de teléfono
+2. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar el token
+de acceso y el ID del número de teléfono. El número de teléfono del destinatario
+debe seguir proporcionándose en cada mensaje.
+
+Para entornos de CI/CD, consulta [Credenciales de WhatsApp](/es/docs/credentials/whatsapp/)
+para ver la configuración de ejecución desatendida.
+
+## Enviar un mensaje de texto de WhatsApp
+
+Este comando enviará un mensaje de texto a un destinatario de WhatsApp. El
+mensaje puede incluir texto y un enlace.
+
+```bash
+agoras whatsapp post \
+  --recipient "${WHATSAPP_RECIPIENT}" \
+  --text "Hello from Agoras!" \
+  --link "https://example.com"
+```
+
+Parámetros:
+
+- `--recipient`: número de teléfono del destinatario en formato E.164, p. ej., +1234567890 (obligatorio)
+- `--text`: el contenido de texto de tu mensaje (opcional)
+- `--link`: una URL a incluir en el mensaje (opcional)
+
+**Nota**: debes proporcionar al menos `--text`, `--link` o una imagen
+(`--image-1` a `--image-4`). El número de teléfono del destinatario debe estar
+en formato E.164 (empieza por +, incluye el código de país).
+
+## Enviar un mensaje de WhatsApp con imagen
+
+Este comando enviará un mensaje de imagen a un destinatario de WhatsApp. La
+imagen puede incluir un subtítulo.
+
+```bash
+agoras whatsapp post \
+  --recipient "${WHATSAPP_RECIPIENT}" \
+  --text "Check this out!" \
+  --link "https://example.com" \
+  --image-1 "https://example.com/image.jpg"
+```
+
+Parámetros:
+
+- `--recipient`: número de teléfono del destinatario en formato E.164 (obligatorio)
+- `--image-1` a `--image-4`: URL que apuntan a imágenes públicamente accesibles (JPEG, PNG, GIF)
+- `--text`: texto de subtítulo para la imagen (opcional)
+- `--link`: una URL a incluir en el mensaje (opcional)
+
+**Requisitos de imagen**:
+
+- **Formatos admitidos**: JPEG, PNG, GIF
+- **Tamaño máximo**: 5 MB por imagen
+- **La URL debe ser públicamente accesible**: las imágenes deben alojarse en URL HTTPS
+- **Varias imágenes**: si se proporcionan varias imágenes, se envían secuencialmente (no como grupo)
+
+**Nota**: WhatsApp descarga las imágenes desde las URL proporcionadas. Las URL
+deben ser públicamente accesibles mediante HTTPS.
+
+## Enviar un mensaje de vídeo de WhatsApp
+
+Este comando enviará un mensaje de vídeo a un destinatario de WhatsApp. El
+vídeo puede incluir un subtítulo.
+
+```bash
+agoras whatsapp video \
+  --recipient "${WHATSAPP_RECIPIENT}" \
+  --video-url "https://example.com/video.mp4" \
+  --video-title "My Video"
+```
+
+Parámetros:
+
+- `--recipient`: número de teléfono del destinatario en formato E.164 (obligatorio)
+- `--video-url`: URL que apunta a un archivo de vídeo públicamente accesible (obligatorio)
+- `--video-title`: título del vídeo (opcional, no lo usa WhatsApp pero se mantiene por compatibilidad)
+
+**Nota**: `--text` no se acepta en la acción `video`. Para adjuntar un subtítulo
+a un vídeo, usa un archivo YAML con `--content` (consulta [Archivos de
+contenido YAML](/es/docs/content-files/)).
+
+**Requisitos de vídeo**:
+
+- **Formatos admitidos**: MP4, 3GP
+- **Tamaño máximo**: 16 MB
+- **La URL debe ser públicamente accesible**: los vídeos deben alojarse en URL HTTPS
+- **Códec**: se recomienda el códec de vídeo H.264
+
+**Nota**: WhatsApp descarga los vídeos desde las URL proporcionadas. Las URL
+deben ser públicamente accesibles mediante HTTPS.
+
+## Enviar un mensaje de plantilla de WhatsApp
+
+Este comando enviará un mensaje de plantilla preaprobado a un destinatario de
+WhatsApp. Los mensajes de plantilla son obligatorios para enviar mensajes fuera
+de la ventana de mensajería de 24 horas.
+
+```bash
+agoras whatsapp template \
+  --recipient "${WHATSAPP_RECIPIENT}" \
+  --template-name "hello_world" \
+  --language-code "en"
+```
+
+Parámetros:
+
+- `--recipient`: número de teléfono del destinatario en formato E.164 (obligatorio)
+- `--template-name`: nombre de la plantilla preaprobada (obligatorio)
+- `--language-code`: código de idioma en formato ISO 639-1, p. ej., "en", "es", "fr" (predeterminado: "en")
+- `--template-components`: componentes de la plantilla como cadena JSON (opcional, para parámetros, botones, etc.)
+
+**Requisitos de plantilla**:
+
+- Las plantillas deben estar preaprobadas por Meta antes de usarse
+- La aprobación de plantillas puede tardar varios días
+- Las plantillas se usan para notificaciones y mensajes de marketing
+- El código de idioma debe coincidir con un idioma de plantilla aprobado
+- Los componentes de plantilla pueden incluir parámetros, botones y otros elementos interactivos
+
+**Nota**: los mensajes de plantilla son obligatorios al enviar a destinatarios
+que no te han enviado mensajes en las últimas 24 horas. Para destinatarios
+dentro de la ventana de 24 horas, puedes usar mensajes de texto normales.
+
+## Publicar en WhatsApp la última URL de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de la publicación consistirá en el título y el enlace
+de la entrada del feed.
+
+<Callout type="info">
+
+Debes ejecutar `agoras whatsapp authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+  --network whatsapp \
+  --mode last \
+  --feed-url "${FEED_URL}" \
+  --max-count "${MAX_COUNT}" \
+  --post-lookback "${POST_LOOKBACK}"
+```
+
+## Publicar en WhatsApp una URL aleatoria de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de la
+publicación consistirá en el título y el enlace de la entrada del feed.
+
+<Callout type="info">
+
+Debes ejecutar `agoras whatsapp authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+  --network whatsapp \
+  --mode random \
+  --feed-url "${FEED_URL}" \
+  --max-post-age "${MAX_POST_AGE}"
+```
+
+## Programación con Google Sheets
+
+Agoras puede programar mensajes de WhatsApp usando Google Sheets. Esto te
+permite planificar y automatizar el envío de mensajes.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network whatsapp \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "WhatsApp" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}" \
+  --whatsapp-recipient "${WHATSAPP_RECIPIENT}"
+```
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `status_text`: contenido de texto del mensaje
+- `status_link`: URL a incluir en el mensaje
+- `status_image_url_1` a `status_image_url_4`: URL de imágenes (opcional)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+status_text,status_link,status_image_url_1,status_image_url_2,status_image_url_3,status_image_url_4,date,hour,state
+"Hello World","https://example.com","https://example.com/image.jpg","","","","25-12-2024","14","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network whatsapp` para procesar publicaciones de WhatsApp desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)

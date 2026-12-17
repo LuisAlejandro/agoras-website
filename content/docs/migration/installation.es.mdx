@@ -1,0 +1,130 @@
+---
+title: "Instalación de paquetes (v2.0+)"
+description: "Instala los cinco paquetes divididos de Agoras y entiende la estructura modular de paquetes."
+---
+
+A partir de v2.0, Agoras está dividido en 5 paquetes independientes de PyPI. El
+paquete principal de la CLI instala automáticamente todas las dependencias.
+
+**Instalación completa (recomendada para la mayoría de usuarios):**
+
+```bash
+$ pip install agoras  # Installs all 5 packages including CLI
+```
+
+Esto instala:
+
+- `agoras-common`: utilidades, registro, constantes compartidas
+- `agoras-media`: procesamiento de imágenes y vídeo
+- `agoras-core`: interfaces abstractas, lógica de Feed y Sheet
+- `agoras-platforms`: implementaciones de plataformas
+- `agoras`: interfaz de línea de comandos
+
+**Instalación selectiva (usuarios avanzados):**
+
+Instala solo los paquetes que necesites:
+
+```bash
+# Just utilities and logging
+$ pip install agoras-common
+
+# Media processing (includes common)
+$ pip install agoras-media
+
+# Core interfaces and business logic (includes common + media)
+$ pip install agoras-core
+
+# Platform implementations (includes all above)
+$ pip install agoras-platforms
+
+# CLI tool (includes everything)
+$ pip install agoras
+```
+
+**Dependencias entre paquetes:**
+
+Los paquetes siguen una estructura de dependencias por capas:
+
+```text
+agoras (CLI)
+└── agoras-platforms
+    └── agoras-core
+        ├── agoras-media
+        └── agoras-common
+```
+
+**Cuándo usar cada paquete:**
+
+- **La mayoría de usuarios**: `pip install agoras` (instalación completa de la CLI)
+- **Integraciones de Python**: `pip install agoras-platforms` (sin CLI, todas las plataformas)
+- **Plataformas personalizadas**: `pip install agoras-core` (solo interfaces)
+- **Procesamiento multimedia**: `pip install agoras-media` (sin funciones sociales)
+- **Solo utilidades**: `pip install agoras-common` (dependencias mínimas)
+
+**Cambio disruptivo:** la estructura monolítica del paquete `agoras` se ha
+eliminado. Debes instalar desde la nueva estructura de paquetes.
+
+## Entender la división de paquetes
+
+### ¿Por qué dividir el paquete?
+
+La estructura monolítica del paquete en v1.x tenía varias limitaciones:
+
+- **Dependencias pesadas**: todos los usuarios tenían que instalar bibliotecas de procesamiento multimedia incluso si solo necesitaban publicaciones básicas
+- **Acoplamiento fuerte**: las implementaciones de plataformas estaban mezcladas con las interfaces principales
+- **Gran tamaño de instalación**: un único paquete contenía todo
+- **Difícil de ampliar**: difícil crear integraciones personalizadas sin arrastrar todas las dependencias
+
+La arquitectura modular de v2.0 aborda estos problemas:
+
+- **Instalación selectiva**: instala solo lo que necesites
+- **Límites claros**: cada paquete tiene un propósito bien definido
+- **Menor huella**: instalaciones mínimas para casos de uso concretos
+- **Mejor extensibilidad**: fácil crear plataformas personalizadas usando solo `agoras-core`
+
+### Responsabilidades de cada paquete
+
+**agoras-common** (base)
+
+- Utilidades compartidas y funciones auxiliares
+- Configuración de registro
+- Información de versión
+- Depende de: `requests`
+
+**agoras-media** (procesamiento multimedia)
+
+- Procesamiento de imágenes (Pillow)
+- Procesamiento de vídeo (OpenCV mediante `opencv-python-headless`)
+- Fábrica de medios para crear objetos multimedia
+- Depende de: `agoras-common`
+
+**agoras-core** (lógica de negocio)
+
+- Interfaz abstracta `SocialNetwork`
+- Clases base de API
+- Infraestructura de autenticación
+- Lógica de automatización de feeds
+- Integración con Google Sheets
+- Depende de: `agoras-common`, `agoras-media`
+
+**agoras-platforms** (implementaciones de plataformas)
+
+- Implementaciones concretas de plataformas (Facebook, Twitter, etc.)
+- Clientes de API específicos de cada plataforma
+- Gestores de autenticación de plataforma
+- Depende de: `agoras-core` (que incluye media y common)
+
+**agoras** (herramienta CLI)
+
+- Interfaz de línea de comandos
+- Gestores de comandos de plataforma
+- Comandos utilitarios (feed, schedule)
+- Depende de: `agoras-platforms` (que incluye todos los demás)
+
+### Estrategia de migración
+
+1. **Actualiza la instalación**: cambia `pip install agoras` para asegurarte de obtener v2.0+ (o usa paquetes específicos)
+2. **Actualiza las importaciones**: usa la tabla de correspondencias de [Cambios en las rutas de importación (v2.0)](/es/docs/migration/imports/) para actualizar todas las importaciones de Python
+3. **Prueba de forma incremental**: empieza con scripts no críticos y luego migra el código de producción
+4. **Actualiza CI/CD**: asegúrate de que las canalizaciones instalan los paquetes correctos
+5. **Comprueba las dependencias**: si solo necesitas una funcionalidad concreta, considera instalar solo los paquetes relevantes

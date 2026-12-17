@@ -1,0 +1,117 @@
+---
+title: "Automatización de feeds RSS"
+description: "Publica entradas de un feed RSS o Atom en cualquier plataforma compatible."
+---
+
+<Callout type="info">
+
+La automatización de feeds usa `agoras utils feed-publish`. Consulta la [guía
+de migración](/es/docs/migration/) para actualizar desde `agoras publish
+--action last-from-feed`.
+
+</Callout>
+
+Agoras puede publicar automáticamente contenido de feeds RSS/Atom en cualquier
+red social compatible. Esto es útil para compartir automáticamente entradas de
+blog, artículos de noticias u otro contenido sindicado.
+
+## Formato del feed
+
+Cada elemento del feed debe tener la siguiente estructura:
+
+```xml
+<item>
+      <title>
+      <![CDATA[ Nuevo blog ]]>
+      </title>
+      <link>https://luisalejandro.org/blog/posts/nuevo-blog</link>
+      <guid>https://luisalejandro.org/blog/posts/nuevo-blog</guid>
+      <pubDate>Fri, 18 Aug 2023 23:56:51 GMT</pubDate>
+      <enclosure url="https://cdn.cosmicjs.com/ea592bb0-3eb1-11ee-82b2-d53af1858037-Untitled.png" length="0" type="image/png"/>
+</item>
+```
+
+- El `<title>` del elemento se convierte en el contenido de texto de la publicación
+- El `<link>` o `<guid>` se convierte en la URL de la publicación
+- El `<pubDate>` determina si la publicación es nueva
+- El `<enclosure>` proporciona la imagen de la publicación
+
+## Uso de la automatización de feeds
+
+### Publicar la última entrada
+
+Publica la entrada más reciente de un feed RSS (ejecuta `agoras x authorize`
+primero o define las variables de entorno `TWITTER_*`):
+
+```bash
+agoras utils feed-publish \
+  --network x \
+  --mode last \
+  --feed-url "https://blog.example.com/feed.xml" \
+  --max-count 1 \
+  --post-lookback 3600
+```
+
+<Callout type="info">
+
+El alias `--network twitter` está obsoleto. Usa `--network x` en su lugar.
+
+</Callout>
+
+### Publicar una entrada aleatoria
+
+Publica una entrada aleatoria de un feed RSS:
+
+```bash
+agoras utils feed-publish \
+  --network facebook \
+  --mode random \
+  --feed-url "https://blog.example.com/feed.xml"
+```
+
+## Opciones del feed
+
+- `--network` - Red social de destino (obligatorio)
+- `--mode` - Modo de selección: `last` o `random` (obligatorio)
+- `--feed-url` - URL del feed RSS/Atom (obligatorio)
+- `--max-count` - Número máximo de publicaciones a publicar a la vez (predeterminado: 1)
+- `--post-lookback` - Publicar solo entradas de los últimos N segundos
+- `--max-post-age` - No publicar entradas con más de N días de antigüedad
+
+## Ejemplos para todas las plataformas
+
+Ejecuta `agoras <platform> authorize` una vez (o define las variables de
+entorno de la plataforma) y luego:
+
+```bash
+agoras utils feed-publish --network <platform> --mode last \
+  --feed-url "https://example.com/feed.xml"
+```
+
+Sustituye `<platform>` por `x`, `facebook`, `instagram`, `linkedin`, `discord`,
+`telegram`, `whatsapp`, `youtube`, `tiktok` o `threads`.
+
+## Formato heredado (obsoleto)
+
+<Callout type="warn">
+
+El formato heredado `agoras publish --action last-from-feed` quedó obsoleto y
+se eliminó en Agoras 3.0. Usa `agoras utils feed-publish` en su lugar.
+
+</Callout>
+
+Formato heredado:
+
+```bash
+agoras publish --network x --action last-from-feed \
+  --feed-url "https://example.com/feed.xml" \
+  --twitter-consumer-key "$KEY"
+```
+
+<Callout type="info">
+
+El parámetro `--network twitter` está obsoleto. Usa `--network x` en su lugar.
+
+</Callout>
+
+Consulta la [guía de migración](/es/docs/migration/) para más detalles.

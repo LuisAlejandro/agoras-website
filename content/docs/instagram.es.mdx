@@ -1,0 +1,277 @@
+---
+title: "Uso de Instagram"
+description: "Publica posts y vídeos en Instagram, gestiona medios y programa contenido."
+---
+
+Instagram es una red social que permite compartir fotos y vídeos con tus
+amigos y seguidores. Agoras usa un popular [cliente de la API Graph de
+Facebook](https://github.com/sns-sdks/python-facebook) para publicar. La API
+solo permite publicar, por lo que no puedes dar me gusta ni compartir
+publicaciones.
+
+## Credenciales necesarias
+
+Antes de usar Agoras con Instagram, deberás extraer manualmente las siguientes
+credenciales de tu aplicación de Facebook en la Consola de desarrolladores de
+Meta. Instagram usa OAuth de Facebook, por lo que necesitarás una aplicación de
+Facebook conectada a tu cuenta business de Instagram.
+
+- **ID de cliente** (`INSTAGRAM_CLIENT_ID`): el ID de tu aplicación de Facebook, usado como identificador de cliente OAuth
+- **Secreto de cliente** (`INSTAGRAM_CLIENT_SECRET`): el secreto de tu aplicación de Facebook, usado para la autenticación OAuth
+- **ID de objeto** (`INSTAGRAM_OBJECT_ID`): el ID de la cuenta business de Instagram
+
+Consulta [Credenciales de Instagram](/es/docs/credentials/instagram/) para ver
+instrucciones detalladas sobre cómo crear una aplicación de Facebook,
+conectarla a tu cuenta de Instagram y obtener estas credenciales.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación OAuth 2.0 (primer paso obligatorio)
+- `post` - Crear publicaciones de Instagram con imágenes
+- `video` - Subir vídeos a Instagram
+- `reply` - Comentar en una publicación de Instagram
+- `delete` - Eliminar una publicación multimedia de Instagram
+- `delete-reply` - Eliminar un comentario de Instagram que publicaste
+- `get-post` - Leer una publicación/mensaje por ID
+- `get-reply` - Leer una respuesta/comentario por ID
+- `list-posts` - Listar medios recientes de una cuenta (requiere `--object-id`)
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" de OAuth 2.0
+
+</Callout>
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+cuenta de Instagram:
+
+```bash
+agoras instagram authorize \
+  --client-id "${INSTAGRAM_CLIENT_ID}" \
+  --client-secret "${INSTAGRAM_CLIENT_SECRET}" \
+  --object-id "${INSTAGRAM_OBJECT_ID}"
+```
+
+Esto hará lo siguiente:
+
+1. Abrir tu navegador en la página de autorización OAuth de Facebook (Instagram usa OAuth de Facebook)
+2. Pedirte que concedas permisos a Agoras
+3. Capturar automáticamente el código de autorización
+4. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar tokens.
+Las credenciales se renuevan automáticamente cuando es necesario.
+
+Para entornos de CI/CD, consulta [Credenciales de Instagram](/es/docs/credentials/instagram/)
+para ver la configuración de ejecución desatendida.
+
+## Publicar una entrada de Instagram
+
+Este comando publicará una publicación en la cuenta de Instagram configurada
+mediante la variable de entorno `INSTAGRAM_OBJECT_ID` o las credenciales
+almacenadas (lee cómo obtener el ID de una cuenta
+[aquí](/es/docs/instagram/#how-to-get-instagram-account-id)). `--text` es el
+texto de tu publicación (las URL no se convertirán en enlaces clicables). Una
+publicación de Instagram puede tener un máximo de 2200 caracteres, así que
+cuidado de no excederlo. Una publicación requiere al menos una imagen, añadida
+con `--image-1` (y opcionalmente `--image-2`, `--image-3`, ...), que debe ser
+una URL HTTP(s) pública; una publicación solo de texto se rechaza. Las
+imágenes fijas de Instagram son solo de extracción y rechazan rutas locales.
+
+<Callout type="info">
+
+Debes ejecutar `agoras instagram authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras instagram post \
+  --text "${STATUS_TEXT}" \
+  --image-1 "${IMAGE_URL_1}"
+```
+
+## Publicar un vídeo de Instagram (Reels o Stories)
+
+`agoras instagram video` publica un Reel de forma predeterminada (`--video-type
+story` para Stories). `--video-url` acepta una URL HTTP(s) pública (Instagram
+la descarga) o una ruta local / URI `file://` (Agoras sube los bytes mediante
+el protocolo rupload reanudable de Meta).
+
+```bash
+agoras instagram video \
+  --video-url ./clip.mp4 \
+  --video-caption "${STATUS_TEXT}"
+```
+
+## Dar me gusta a una publicación de Instagram
+
+Acción no compatible con la API Graph de Instagram.
+
+## Compartir una publicación de Instagram
+
+Acción no compatible con la API Graph de Instagram.
+
+## Eliminar una publicación de Instagram
+
+Este comando eliminará una publicación multimedia identificada por `--post-id`.
+
+<Callout type="info">
+
+Debes ejecutar `agoras instagram authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras instagram delete \
+  --post-id "${INSTAGRAM_POST_ID}"
+```
+
+## Publicar en Instagram la última URL de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de la publicación consistirá en el título y el enlace
+de la entrada del feed. La publicación se publicará en la cuenta de Instagram
+configurada mediante la variable de entorno `INSTAGRAM_OBJECT_ID` o las
+credenciales almacenadas (lee cómo obtener el ID de una cuenta
+[aquí](/es/docs/instagram/#how-to-get-instagram-account-id)).
+
+<Callout type="info">
+
+Debes ejecutar `agoras instagram authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+      --network "instagram" \
+      --mode "last" \
+      --feed-url "${FEED_URL}" \
+      --max-count "${MAX_COUNT}" \
+      --post-lookback "${POST_LOOKBACK}"
+```
+
+## Publicar en Instagram una URL aleatoria de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de la
+publicación consistirá en el título y el enlace de la entrada del feed. La
+publicación se publicará en la cuenta de Instagram configurada mediante la
+variable de entorno `INSTAGRAM_OBJECT_ID` o las credenciales almacenadas (lee
+cómo obtener el ID de una cuenta
+[aquí](/es/docs/instagram/#how-to-get-instagram-account-id)).
+
+<Callout type="info">
+
+Debes ejecutar `agoras instagram authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+      --network "instagram" \
+      --mode "random" \
+      --feed-url "${FEED_URL}" \
+      --max-post-age "${MAX_POST_AGE}"
+```
+
+## Programación con Google Sheets
+
+Agoras puede programar publicaciones de Instagram usando Google Sheets. Esto te
+permite planificar y automatizar la publicación de contenido.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network instagram \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "Instagram" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras instagram authorize` primero antes de usar este comando.
+
+</Callout>
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `status_text`: contenido de texto de la publicación
+- `status_link`: URL a incluir en la publicación
+- `status_image_url_1` a `status_image_url_4`: URL de imágenes (opcional)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+status_text,status_link,status_image_url_1,status_image_url_2,status_image_url_3,status_image_url_4,date,hour,state
+"This is a test instagram post","https://agoras.dev/en/latest/","https://pbs.twimg.com/media/Ej3d42zXsAEfDCr?format=jpg","https://pbs.twimg.com/media/Ej3d42zXsAEfDCr?format=jpg","","","21-11-2022","17","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network instagram` para procesar publicaciones de Instagram desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)
+
+<a id="how-to-get-instagram-account-id"></a>
+
+### Cómo obtener el ID de cuenta de Instagram
+
+Con Agoras puedes usar la red Instagram para crear publicaciones. Necesitarás
+el ID de la cuenta de Instagram; para eso necesitaremos el ID de la página de
+Facebook asociada a la cuenta de Instagram.
+
+Puedes encontrar todas tus páginas y sus cuentas de Instagram conectadas
+usando esta URL en el Explorador de la API Graph:
+
+```text
+https://developers.facebook.com/tools/explorer/?method=GET&path=me/accounts%3Ffields%3Dname,instagram_business_account
+```
+
+Como alternativa, si ya conoces el ID de tu página de Facebook, sustituye
+`{page_id}` en la siguiente URL y pégala en tu navegador:
+
+```text
+https://developers.facebook.com/tools/explorer/?method=GET&path={page_id}%3Ffields%3Dinstagram_business_account
+```
+
+Luego haz clic en submit y verás una respuesta como esta:
+
+```json
+{
+  "instagram_business_account": {
+    "id": "ZZZZZZZ"
+  },
+  "id": "YYYYYYY"
+}
+```
+
+"ZZZZZZZ" es el ID de tu cuenta de Instagram.
+
+![Respuesta del Explorador de la API Graph de Facebook con el ID de la cuenta business de Instagram](/images/credentials/instagram-2.png)

@@ -1,0 +1,267 @@
+---
+title: "Instalación"
+description: "Instala Agoras desde PyPI o desde el código fuente, verifica la CLI y actualiza los paquetes."
+---
+
+Agoras v2.0 está dividido en 5 paquetes independientes de PyPI. Esta guía
+cubre todas las opciones de instalación.
+
+## Requisitos previos
+
+- Python 3.10 o superior
+- pip (instalador de paquetes de Python)
+
+Si no tienes [pip](https://pip.pypa.io) instalado, esta [guía de instalación de
+Python](http://docs.python-guide.org/en/latest/starting/installation/) puede
+guiarte en el proceso.
+
+<a id="pip"></a>
+
+<a id="python-installation-guide"></a>
+
+## Instalación completa (recomendada)
+
+Para la mayoría de usuarios, instalar el paquete principal de la CLI es la
+opción más sencilla. Instala automáticamente todas las dependencias:
+
+```bash
+$ pip install agoras
+```
+
+Esto instala los 5 paquetes:
+
+- `agoras-common`: utilidades, registro y constantes compartidas
+- `agoras-media`: procesamiento de imágenes y vídeo
+- `agoras-core`: interfaces abstractas, lógica de Feed y Sheet
+- `agoras-platforms`: implementaciones de plataformas
+- `agoras`: interfaz de línea de comandos
+
+Verifica la instalación:
+
+```bash
+$ agoras --version
+$ agoras --help
+```
+
+## Instalación selectiva de paquetes
+
+Si solo necesitas una funcionalidad concreta, puedes instalar paquetes
+individuales. Los paquetes instalan sus dependencias automáticamente.
+
+### Instalación de paquetes individuales
+
+**agoras-common** (paquete base)
+
+Paquete mínimo solo con utilidades y registro:
+
+```bash
+$ pip install agoras-common
+```
+
+Caso de uso: utilidades independientes, configuración de registro, información
+de versión.
+
+**agoras-media** (procesamiento multimedia)
+
+Incluye common + procesamiento multimedia:
+
+```bash
+$ pip install agoras-media
+```
+
+Caso de uso: procesamiento de imágenes y vídeo sin funciones de redes sociales.
+
+**agoras-core** (lógica de negocio)
+
+Incluye common + media + interfaces principales:
+
+```bash
+$ pip install agoras-core
+```
+
+Caso de uso: crear integraciones de plataformas personalizadas, usar la
+automatización de Feed/Sheet sin implementaciones de plataformas.
+
+**agoras-platforms** (implementaciones de plataformas)
+
+Incluye todo lo anterior + implementaciones de plataformas:
+
+```bash
+$ pip install agoras-platforms
+```
+
+Caso de uso: integraciones de Python que usan las API de las plataformas sin
+la herramienta CLI.
+
+**agoras** (herramienta CLI)
+
+Instalación completa incluida la CLI:
+
+```bash
+$ pip install agoras
+```
+
+Caso de uso: automatización por línea de comandos (el caso de uso más común).
+
+### Grafo de dependencias de paquetes
+
+Los paquetes siguen una estructura de dependencias por capas:
+
+```text
+agoras (CLI)
+└── agoras-platforms
+    └── agoras-core
+        ├── agoras-media
+        └── agoras-common
+```
+
+Cuando instalas un paquete, todas sus dependencias se instalan automáticamente.
+
+## Instalación para desarrollo
+
+Para desarrollar o contribuir a Agoras, instala desde el código fuente en la
+estructura del monorrepo.
+
+<a id="prerequisites-1"></a>
+
+### Requisitos previos
+
+- Git
+- Python 3.10+
+- pip
+
+### Clonar el repositorio
+
+```bash
+$ git clone https://github.com/LuisAlejandro/agoras.git
+$ cd agoras
+```
+
+### Instalar en orden de dependencias
+
+Instala los paquetes en orden de dependencias para asegurar que todas las
+dependencias estén disponibles:
+
+```bash
+# Install common (depends on requests)
+$ cd packages/common
+$ pip install -e .
+
+# Install media (depends on common)
+$ cd ../media
+$ pip install -e .
+
+# Install core (depends on common + media)
+$ cd ../core
+$ pip install -e .
+
+# Install platforms (depends on core)
+$ cd ../platforms
+$ pip install -e .
+
+# Install CLI (depends on platforms)
+$ cd ../cli
+$ pip install -e .
+
+# Return to project root
+$ cd ../..
+```
+
+**Uso de instalaciones editables (opción -e):**
+
+La opción `-e` instala los paquetes en modo "editable", lo que significa que
+los cambios en el código fuente están disponibles de inmediato sin reinstalar.
+
+### Alternativa: instalar todo a la vez
+
+También puedes instalar todos los paquetes desde la raíz del proyecto:
+
+```bash
+$ pip install -e packages/common
+$ pip install -e packages/media
+$ pip install -e packages/core
+$ pip install -e packages/platforms
+$ pip install -e packages/cli
+```
+
+### Verificar la instalación de desarrollo
+
+```bash
+$ agoras --version
+$ python3 -c "from agoras.common.version import __version__; print(__version__)"
+$ python3 -c "from agoras.platforms.facebook import Facebook; print('OK')"
+```
+
+### Instalar dependencias de desarrollo
+
+Para ejecutar pruebas y herramientas de desarrollo:
+
+```bash
+$ pip install -r requirements-dev.txt
+```
+
+Esto instala pytest, coverage, Ruff, Pyright, pydocstyle, bandit, tox y otras
+herramientas de desarrollo.
+
+## Actualización
+
+Para actualizar a la última versión:
+
+```bash
+$ pip install --upgrade agoras
+```
+
+Para actualizar un paquete concreto:
+
+```bash
+$ pip install --upgrade agoras-platforms
+```
+
+Para actualizar desde el código fuente (desarrollo):
+
+```bash
+$ git pull
+$ pip install -e packages/cli --upgrade
+```
+
+## Solución de problemas
+
+### Problemas comunes
+
+**Errores de importación después de la instalación:**
+
+Asegúrate de que todos los paquetes estén instalados en el orden correcto. Si
+instalaste `agoras-platforms` pero obtienes errores de importación, prueba a
+instalar las dependencias:
+
+```bash
+$ pip install agoras-common agoras-media agoras-core agoras-platforms
+```
+
+**Conflictos de versión:**
+
+Si tienes varias versiones instaladas, desinstala y reinstala:
+
+```bash
+$ pip uninstall agoras agoras-platforms agoras-core agoras-media agoras-common
+$ pip install agoras
+```
+
+**La instalación de desarrollo no funciona:**
+
+Asegúrate de usar instalaciones editables (opción `-e`) y de instalar en orden
+de dependencias.
+
+**Versión de Python:**
+
+Agoras requiere Python 3.10+. Comprueba tu versión:
+
+```bash
+$ python3 --version
+```
+
+## Cómo obtener ayuda
+
+- **Documentación**: [https://agoras.dev](https://agoras.dev)
+- **Incidencias**: [https://github.com/LuisAlejandro/agoras/issues](https://github.com/LuisAlejandro/agoras/issues)
+- **Discord**: [https://discord.gg/4UCXWhYEhR](https://discord.gg/4UCXWhYEhR)

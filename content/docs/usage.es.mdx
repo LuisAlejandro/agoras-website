@@ -1,0 +1,552 @@
+---
+title: "Uso de Agoras"
+description: "Usa la CLI de Agoras centrada en plataformas, autoriza cuentas y automatiza feeds y programaciones."
+---
+
+<Callout type="info">
+
+Agoras usa una CLI centrada en plataformas (`agoras <platform> <action>`) y un
+flujo de autorización OAuth `authorize` en las redes compatibles. Consulta la
+[guía de migración](/es/docs/migration/) si actualizas desde el comando
+heredado `agoras publish`.
+
+</Callout>
+
+## Descripción general de los comandos
+
+Agoras ofrece tres tipos de comandos:
+
+1. **Comandos de plataforma**: operaciones directas en redes sociales concretas
+2. **Comandos utils**: herramientas de automatización multiplataforma
+3. **Comando heredado**: el comando obsoleto `publish` se eliminó en Agoras 3.0. Usa en su lugar los comandos por plataforma.
+
+## Flujo de autorización
+
+<Callout type="info" title="Añadido en 2.0" />
+
+Todas las plataformas requieren `agoras <platform> authorize` (o variables de
+entorno equivalentes) antes de ejecutar comandos de acción. Las opciones de
+credenciales de la CLI pertenecen solo a `authorize` desde 2.1.0; las acciones
+aceptan parámetros de contenido y cargan la autenticación desde los tokens
+almacenados o desde variables de entorno.
+
+Las **plataformas OAuth 2.0** (Facebook, Instagram, LinkedIn, YouTube, TikTok,
+Threads) usan un flujo interactivo en el navegador. **X, Discord, Telegram y
+WhatsApp** usan credenciales de la CLI en `authorize` (sin OAuth en el
+navegador); los tokens se almacenan de la misma manera.
+
+1. **Autoriza una vez**: ejecuta `agoras <platform> authorize` con tus credenciales
+2. **Credenciales almacenadas**: los tokens cifrados se guardan en `~/.agoras/tokens/`
+3. **Usa las acciones**: ejecuta acciones sin opciones de credenciales — las plataformas OAuth renuevan los tokens automáticamente
+
+**Ejemplo — plataforma OAuth (Facebook)**:
+
+```bash
+agoras facebook authorize \
+  --client-id "$CLIENT_ID" \
+  --client-secret "$CLIENT_SECRET" \
+  --app-id "$APP_ID" \
+  --object-id "$OBJECT_ID"
+
+agoras facebook post --text "Hello World"
+agoras facebook video --video-url "video.mp4" --video-title "My Video" --video-description "Video description"
+```
+
+**Ejemplo — plataforma con clave de API / bot (X)**:
+
+```bash
+agoras x authorize \
+  --consumer-key "$TWITTER_CONSUMER_KEY" \
+  --consumer-secret "$TWITTER_CONSUMER_SECRET"
+
+agoras x post --text "Hello World"
+```
+
+**Ventajas**:
+
+- No hay que gestionar tokens manualmente en los comandos de acción
+- Renovación automática de tokens (plataformas OAuth 2.0)
+- Almacenamiento cifrado y seguro
+- Compatibilidad con CI/CD mediante variables de entorno
+
+Consulta las guías de credenciales específicas de cada plataforma para ver
+instrucciones detalladas de configuración.
+
+## Archivos de contenido YAML
+
+<Callout type="info" title="Añadido en 2.1" />
+
+Las acciones de publicación aceptan `--content path.yaml` como alternativa a
+los parámetros de contenido en línea. La acción de la CLI sigue siendo la
+autoridad; el archivo no debe declarar plataforma ni acción. `--content` no
+puede combinarse con `--text`, `--video-url`, `--image-*` y otros parámetros
+de carga útil.
+
+Ejemplo:
+
+```bash
+agoras x post --content post.yaml
+agoras x thread --content thread.yaml
+agoras discord thread --content discord-thread.yaml
+```
+
+Consulta [Archivos de contenido YAML](/es/docs/content-files/) para ver
+esquemas, reglas XOR, envoltorios de hilos y ejemplos.
+
+## Gestión de errores
+
+<Callout type="info" title="Añadido en 2.0" />
+
+Agoras v2.0 ofrece mensajes de error y validación más claros:
+
+**Ejemplo: credenciales ausentes en tiempo de ejecución (después de 2.1.0, los comandos de acción ya no aceptan opciones de credenciales)**:
+
+```bash
+$ agoras x post --text "Hello"
+# Fails at execution if authorize has not been run and TWITTER_* env vars are unset
+```
+
+**Ejemplo: acción no válida**:
+
+```bash
+$ agoras x invalid-action
+agoras x: error: argument action: invalid choice: 'invalid-action' (choose from authorize, post, video, thread, like, share, delete, delete-reply, reply, get-post, get-reply, list-posts)
+```
+
+## Renovación automática de tokens
+
+<Callout type="info" title="Añadido en 2.0" />
+
+Las plataformas OAuth 2.0 renuevan automáticamente los tokens caducados:
+
+```bash
+# Tokens are automatically refreshed when needed
+agoras facebook post --text "Hello"  # Uses stored credentials
+# If token expired, it's automatically refreshed
+```
+
+## Integración con CI/CD
+
+<Callout type="info" title="Añadido en 2.0" />
+
+Agoras admite variables de entorno para canalizaciones de CI/CD:
+
+```bash
+# Set environment variables
+export FACEBOOK_CLIENT_ID="your_id"
+export FACEBOOK_CLIENT_SECRET="your_secret"
+
+# Use in commands (authorize requires these flags even when env vars are set)
+agoras facebook authorize \
+  --app-id "$FACEBOOK_APP_ID" \
+  --object-id "$FACEBOOK_OBJECT_ID" \
+  --client-id "$FACEBOOK_CLIENT_ID" \
+  --client-secret "$FACEBOOK_CLIENT_SECRET"
+```
+
+### Comandos de plataforma
+
+Publica directamente en redes sociales con comandos intuitivos centrados en
+cada plataforma:
+
+```bash
+agoras <platform> <action> [options]
+```
+
+**Plataformas compatibles**: x (antes Twitter), facebook, instagram, linkedin,
+discord, youtube, tiktok, threads, telegram, whatsapp
+
+**Ejemplo**:
+
+```bash
+# Post to X (after authorize, or with env vars set)
+agoras x post --text "Hello World!"
+
+# Upload to YouTube
+agoras youtube video --video-url "video.mp4" --title "My Video"
+```
+
+Consulta la lista completa de plataformas disponibles:
+
+```bash
+$ agoras --help
+```
+
+Consulta las acciones específicas de una plataforma:
+
+```bash
+$ agoras x --help
+```
+
+<Callout type="info">
+
+El comando `agoras twitter` está obsoleto pero sigue funcionando por
+compatibilidad hacia atrás. Usa `agoras x` en su lugar.
+
+</Callout>
+
+### Comandos utils
+
+Automatiza publicaciones desde feeds RSS/Atom o programaciones de Google
+Sheets:
+
+```bash
+agoras utils feed-publish --network <platform> --mode <last|random> [options]
+agoras utils schedule-run --network <platform> [options]
+```
+
+**Ejemplo** (autoriza una vez o define las variables de entorno `TWITTER_*`
+para CI):
+
+```bash
+agoras x authorize \
+  --consumer-key "$TWITTER_CONSUMER_KEY" \
+  --consumer-secret "$TWITTER_CONSUMER_SECRET"
+
+agoras utils feed-publish \
+  --network x \
+  --mode last \
+  --feed-url "https://example.com/feed.xml"
+```
+
+<Callout type="info">
+
+El alias `--network twitter` está obsoleto. Usa `--network x` en su lugar.
+
+</Callout>
+
+Consulta los comandos utils:
+
+```bash
+$ agoras utils --help
+```
+
+### Gestión de tokens
+
+Inspecciona y exporta las credenciales almacenadas:
+
+```bash
+agoras utils tokens list
+agoras utils tokens list --platform facebook
+agoras utils tokens show --platform x --identifier <id>
+agoras utils tokens unattended-format --platform facebook
+```
+
+### Límites multimedia
+
+Muestra las restricciones multimedia por plataforma (tipos MIME, tamaños,
+duraciones):
+
+```bash
+agoras utils media-limits
+agoras utils media-limits --platform discord --kind video
+```
+
+## Ejemplos de inicio rápido
+
+### X (antes Twitter)
+
+Publica un tweet con una imagen (ejecuta `agoras x authorize` primero o define
+las variables de entorno `TWITTER_*`):
+
+```bash
+agoras x post \
+  --text "Hello from Agoras!" \
+  --image-1 "https://example.com/image.jpg"
+```
+
+Da me gusta a un tweet:
+
+```bash
+agoras x like \
+  --post-id "1234567890"
+```
+
+<Callout type="warn" title="Obsoleto en 2.0">
+
+El comando `agoras twitter` está obsoleto. Usa `agoras x` en su lugar.
+
+</Callout>
+
+### Facebook
+
+Primero, autoriza a Agoras para acceder a tu cuenta de Facebook:
+
+```bash
+agoras facebook authorize \
+  --client-id "$FACEBOOK_CLIENT_ID" \
+  --client-secret "$FACEBOOK_CLIENT_SECRET" \
+  --app-id "$FACEBOOK_APP_ID" \
+  --object-id "$FACEBOOK_PAGE_ID"
+```
+
+Luego publica en una página de Facebook (el `--object-id` proviene de la
+variable de entorno o de las credenciales almacenadas):
+
+```bash
+agoras facebook post \
+  --text "Hello from Agoras!"
+```
+
+Sube un vídeo:
+
+```bash
+agoras facebook video \
+  --video-url "https://example.com/video.mp4" \
+  --video-title "My Video" \
+  --video-description "Video description"
+```
+
+### YouTube
+
+Primero, autoriza a Agoras para acceder a tu cuenta de YouTube:
+
+```bash
+agoras youtube authorize \
+  --client-id "$YOUTUBE_CLIENT_ID" \
+  --client-secret "$YOUTUBE_CLIENT_SECRET"
+```
+
+Luego sube un vídeo:
+
+```bash
+agoras youtube video \
+  --video-url "https://example.com/video.mp4" \
+  --title "My YouTube Video" \
+  --description "Video description" \
+  --privacy "public"
+```
+
+### Discord
+
+Primero, autoriza a Agoras para acceder a tu servidor de Discord:
+
+```bash
+agoras discord authorize \
+  --bot-token "$DISCORD_BOT_TOKEN" \
+  --server-name "My Server" \
+  --channel-name "general"
+```
+
+Luego envía un mensaje:
+
+```bash
+agoras discord post \
+  --text "Hello from Agoras!"
+```
+
+### Instagram
+
+Primero, autoriza a Agoras para acceder a tu cuenta de Instagram:
+
+```bash
+agoras instagram authorize \
+  --client-id "$INSTAGRAM_CLIENT_ID" \
+  --client-secret "$INSTAGRAM_CLIENT_SECRET" \
+  --object-id "$INSTAGRAM_ACCOUNT_ID"
+```
+
+Luego publica en Instagram:
+
+```bash
+agoras instagram post \
+  --image-1 "https://example.com/image.jpg" \
+  --text "Hello from Agoras!"
+```
+
+Sube un vídeo:
+
+```bash
+agoras instagram video \
+  --video-url "https://example.com/video.mp4" \
+  --video-caption "My Instagram video"
+```
+
+### LinkedIn
+
+Primero, autoriza a Agoras para acceder a tu cuenta de LinkedIn:
+
+```bash
+agoras linkedin authorize \
+  --client-id "$LINKEDIN_CLIENT_ID" \
+  --client-secret "$LINKEDIN_CLIENT_SECRET" \
+  --object-id "$LINKEDIN_OBJECT_ID"
+```
+
+Luego publica en LinkedIn:
+
+```bash
+agoras linkedin post \
+  --text "Hello from Agoras on LinkedIn!" \
+  --link "https://example.com"
+```
+
+Sube un vídeo:
+
+```bash
+agoras linkedin video \
+  --video-url "https://example.com/video.mp4" \
+  --video-title "My LinkedIn video"
+```
+
+### TikTok
+
+Primero, autoriza a Agoras para acceder a tu cuenta de TikTok:
+
+```bash
+agoras tiktok authorize \
+  --client-key "$TIKTOK_CLIENT_KEY" \
+  --client-secret "$TIKTOK_CLIENT_SECRET" \
+  --username "$TIKTOK_USERNAME"
+```
+
+Luego sube un vídeo. Las ejecuciones interactivas abren una página local de
+Share-to-TikTok antes de publicar:
+
+```bash
+agoras tiktok video \
+  --video-url "https://example.com/video.mp4" \
+  --title "My TikTok video"
+```
+
+### Threads
+
+Primero, autoriza a Agoras para acceder a tu cuenta de Threads:
+
+```bash
+agoras threads authorize \
+  --app-id "$THREADS_APP_ID" \
+  --app-secret "$THREADS_APP_SECRET"
+```
+
+Luego publica en Threads:
+
+```bash
+agoras threads post \
+  --text "Hello from Agoras on Threads!"
+```
+
+Comparte una publicación:
+
+```bash
+agoras threads share \
+  --post-id "1234567890"
+```
+
+### Telegram
+
+Primero, autoriza a Agoras para acceder a tu chat de Telegram:
+
+```bash
+agoras telegram authorize \
+  --bot-token "$TELEGRAM_BOT_TOKEN" \
+  --chat-id "$TELEGRAM_CHAT_ID"
+```
+
+Luego envía un mensaje:
+
+```bash
+agoras telegram post \
+  --text "Hello from Agoras!"
+```
+
+### WhatsApp
+
+Primero, autoriza a Agoras para acceder a tu WhatsApp Business API:
+
+```bash
+agoras whatsapp authorize \
+  --access-token "$WHATSAPP_ACCESS_TOKEN" \
+  --phone-number-id "$WHATSAPP_PHONE_NUMBER_ID"
+```
+
+Luego envía un mensaje (`--recipient` es obligatorio en cada mensaje):
+
+```bash
+agoras whatsapp post \
+  --recipient "$RECIPIENT_PHONE_NUMBER" \
+  --text "Hello from Agoras!"
+```
+
+### Automatización de feeds
+
+Publica la última entrada de un feed RSS (ejecuta `agoras x authorize` primero
+o define las variables de entorno `TWITTER_*`):
+
+```bash
+agoras utils feed-publish \
+  --network x \
+  --mode last \
+  --feed-url "https://blog.example.com/feed.xml" \
+  --max-count 1
+```
+
+### Automatización de programaciones
+
+Ejecuta publicaciones programadas desde Google Sheets (`--network` es
+obligatorio; una plataforma por ejecución):
+
+```bash
+agoras utils schedule-run \
+  --network x \
+  --sheets-id "$GOOGLE_SHEETS_ID" \
+  --sheets-name "Schedule" \
+  --sheets-client-email "$GOOGLE_SERVICE_ACCOUNT_EMAIL" \
+  --sheets-private-key "$GOOGLE_PRIVATE_KEY"
+```
+
+## Guías detalladas por plataforma
+
+- [X (antes Twitter)](/es/docs/x/) - Conjunto completo de acciones (post, video, thread, like, share, delete, reply, read)
+- [Facebook](/es/docs/facebook/) - Conjunto completo de acciones (post, video, like, share, delete, reply, read)
+- [Instagram](/es/docs/instagram/) - Acciones de publicación, vídeo, eliminación y comentarios
+- [LinkedIn](/es/docs/linkedin/) - Conjunto completo de acciones (post, video, like, share, delete, reply, read)
+- [Discord](/es/docs/discord/) - Mensajería basada en bot (post, video, thread, delete, reply)
+- [YouTube](/es/docs/youtube/) - Plataforma de vídeo (video, like, delete, reply)
+- [TikTok](/es/docs/tiktok/) - Plataforma de vídeo y presentaciones de fotos (post, video, reply)
+- [Threads](/es/docs/threads/) - Plataforma de texto de Meta (post, video, thread, share, delete, reply)
+- [Telegram](/es/docs/telegram/) - Mensajería basada en bot (post, video, delete, reply)
+- [WhatsApp](/es/docs/whatsapp/) - Mensajería de la API Business (post, video, template, reply)
+
+<a id="feed-automation-1"></a>
+
+## Automatización de feeds
+
+- [Publicación en feeds RSS/Atom](/es/docs/rss/) - Publicación automatizada de contenido desde feeds
+
+## Configuración de credenciales
+
+- [Credenciales de X (antes Twitter)](/es/docs/credentials/x/)
+- [Credenciales de Facebook](/es/docs/credentials/facebook/)
+- [Credenciales de Instagram](/es/docs/credentials/instagram/)
+- [Credenciales de LinkedIn](/es/docs/credentials/linkedin/)
+- [Credenciales de YouTube](/es/docs/credentials/youtube/)
+- [Credenciales de TikTok](/es/docs/credentials/tiktok/)
+- [Credenciales de Discord](/es/docs/credentials/discord/)
+- [Credenciales de Google Sheets](/es/docs/credentials/google/)
+
+## Formato heredado (obsoleto)
+
+<Callout type="warn">
+
+El comando `agoras publish` quedó obsoleto en Agoras 2.0 y se **eliminó en
+Agoras 3.0**. Migra a los nuevos comandos centrados en plataformas.
+
+</Callout>
+
+El formato del comando heredado (como referencia):
+
+```bash
+agoras publish --network x --action post \
+  --twitter-consumer-key "$KEY" \
+  --status-text "Hello"
+```
+
+<Callout type="info">
+
+El parámetro `--network twitter` está obsoleto. Usa `--network x` en su lugar.
+
+</Callout>
+
+Consulta la [guía de migración](/es/docs/migration/) para convertir comandos
+heredados al nuevo formato.
