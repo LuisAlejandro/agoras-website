@@ -1,0 +1,16 @@
+{
+  "title": "Guía de migración",
+  "pages": [
+    "index",
+    "installation",
+    "imports",
+    "cli",
+    "platforms",
+    "automation",
+    "testing",
+    "cicd",
+    "reference",
+    "faq",
+    "getting-help"
+  ]
+}

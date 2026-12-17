@@ -1,0 +1,183 @@
+---
+title: "Uso de YouTube"
+description: "Sube, da me gusta, elimina y responde a vídeos en YouTube con OAuth 2.0."
+---
+
+YouTube es una plataforma para compartir vídeos que permite a los usuarios
+subir, ver y compartir vídeos. Agoras ofrece compatibilidad completa para subir
+vídeos a YouTube, así como dar me gusta y eliminar vídeos mediante la API de
+datos de YouTube v3.
+
+<Callout type="info">
+
+Agoras usa `agoras youtube` para las operaciones en YouTube. Consulta la [guía
+de migración](/es/docs/migration/) para actualizar desde `agoras publish`.
+
+</Callout>
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" de OAuth 2.0
+
+</Callout>
+
+## Credenciales necesarias
+
+Antes de usar Agoras con YouTube, deberás obtener las siguientes credenciales
+de Google Cloud Console:
+
+- **ID de cliente** (`YOUTUBE_CLIENT_ID`): tu ID de cliente OAuth 2.0 de Google
+- **Secreto de cliente** (`YOUTUBE_CLIENT_SECRET`): tu secreto de cliente OAuth 2.0 de Google
+
+Consulta [Credenciales de YouTube y Google](/es/docs/credentials/youtube/) para
+ver instrucciones detalladas sobre cómo configurar tu proyecto de Google Cloud,
+habilitar la API de datos de YouTube v3 y obtener estas credenciales.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación OAuth 2.0 (primer paso obligatorio)
+- `video` - Subir y publicar un vídeo en YouTube
+- `like` - Dar me gusta a un vídeo de YouTube
+- `delete` - Eliminar un vídeo de YouTube
+- `reply` - Responder a un comentario
+- `delete-reply` - Eliminar un comentario de YouTube
+- `get-post` - Leer una publicación/mensaje por ID
+- `get-reply` - Leer una respuesta/comentario por ID
+- `list-posts` - Listar subidas recientes del canal autenticado
+
+## Autorización
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+cuenta de YouTube:
+
+```bash
+agoras youtube authorize \
+  --client-id "${YOUTUBE_CLIENT_ID}" \
+  --client-secret "${YOUTUBE_CLIENT_SECRET}"
+```
+
+Esto hará lo siguiente:
+
+1. Abrir tu navegador en la página de autorización OAuth 2.0 de Google
+2. Pedirte que concedas permisos a Agoras
+3. Capturar automáticamente el código de autorización
+4. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar
+credenciales. Se renuevan automáticamente cuando es necesario.
+
+Para entornos de CI/CD, consulta [Credenciales de YouTube y Google](/es/docs/credentials/youtube/)
+para ver la configuración de ejecución desatendida.
+
+## Subir un vídeo a YouTube
+
+Este comando sube un archivo de vídeo desde una ruta local o una URL remota a
+tu canal de YouTube.
+
+<Callout type="info">
+
+Debes ejecutar `agoras youtube authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras youtube video \
+  --video-url "${VIDEO_URL}" \
+  --title "My Awesome Video" \
+  --description "This is a video description" \
+  --category-id "22" \
+  --privacy "public" \
+  --keywords "awesome,video,agoras"
+```
+
+**Parámetros**:
+
+- `--video-url` (obligatorio): ruta de archivo local o URL pública del vídeo a subir.
+- `--title` (obligatorio): el título del vídeo.
+- `--description` (opcional): la descripción del vídeo.
+- `--category-id` (opcional): el ID de categoría numérico de YouTube (p. ej., `22` para People & Blogs, `28` para Science & Technology).
+- `--privacy` (opcional): estado de privacidad del vídeo. Las opciones son `public`, `private` o `unlisted` (predeterminado: `private`).
+- `--keywords` (opcional): lista de palabras clave/etiquetas separadas por comas para el vídeo.
+
+## Dar me gusta a un vídeo de YouTube
+
+Puedes dar me gusta a un vídeo concreto de YouTube proporcionando su ID de
+vídeo.
+
+<Callout type="info">
+
+Debes ejecutar `agoras youtube authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras youtube like \
+  --video-id "${VIDEO_ID}"
+```
+
+## Eliminar un vídeo de YouTube
+
+Puedes eliminar un vídeo concreto de tu canal proporcionando su ID de vídeo.
+
+<Callout type="info">
+
+Debes ejecutar `agoras youtube authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras youtube delete \
+  --video-id "${VIDEO_ID}"
+```
+
+## Publicar en YouTube el último vídeo de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url`, extraerá las URL
+de vídeo de las entradas del feed y las subirá a YouTube.
+
+<Callout type="info">
+
+Debes ejecutar `agoras youtube authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/).
+
+```bash
+agoras utils feed-publish \
+      --network "youtube" \
+      --mode "last" \
+      --feed-url "${FEED_URL}" \
+      --max-count "${MAX_COUNT}" \
+      --post-lookback "${POST_LOOKBACK}"
+```
+
+## Programar la publicación de vídeos de YouTube
+
+Puedes programar la publicación de vídeos desde una hoja de Google que
+contenga rutas/URL de vídeos y descripciones.
+
+<Callout type="info">
+
+Debes ejecutar `agoras youtube authorize` primero antes de usar este comando.
+
+</Callout>
+
+Consulta [Uso de Agoras](/es/docs/usage/) y [Credenciales de Google](/es/docs/credentials/google/)
+para ver cómo configurar y autorizar Google Sheets.
+
+```bash
+agoras utils schedule-run \
+      --network youtube \
+      --sheets-id "${GOOGLE_SHEETS_ID}" \
+      --sheets-name "${SHEET_NAME}" \
+      --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+      --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```

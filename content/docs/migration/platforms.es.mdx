@@ -1,0 +1,460 @@
+---
+title: "Migración plataforma por plataforma"
+description: "Migra cada integración de plataforma comando a comando a la CLI v2."
+---
+
+## X (antes Twitter)
+
+<Callout type="info">
+
+**Cambio de marca de X**: Twitter ha cambiado de marca a X. Usa `agoras x` en
+lugar de `agoras twitter`. El comando `agoras twitter` sigue funcionando pero
+muestra una advertencia de obsolescencia.
+
+</Callout>
+
+**Publicar un tweet**
+
+Heredado:
+
+```bash
+agoras publish --network twitter --action post \
+  --twitter-consumer-key "$TWITTER_CONSUMER_KEY" \
+  --twitter-consumer-secret "$TWITTER_CONSUMER_SECRET" \
+  --twitter-oauth-token "$TWITTER_OAUTH_TOKEN" \
+  --twitter-oauth-secret "$TWITTER_OAUTH_SECRET" \
+  --status-text "Hello World!" \
+  --status-image-url-1 "https://example.com/image.jpg"
+```
+
+Nuevo (autoriza una vez y luego publica sin opciones de credenciales en la
+acción):
+
+```bash
+agoras x authorize \
+  --consumer-key "$TWITTER_CONSUMER_KEY" \
+  --consumer-secret "$TWITTER_CONSUMER_SECRET"
+
+agoras x post \
+  --text "Hello World!" \
+  --image-1 "https://example.com/image.jpg"
+```
+
+<Callout type="warn" title="Obsoleto en 2.0">
+
+El comando `agoras twitter` está obsoleto. Usa `agoras x` en su lugar.
+
+</Callout>
+
+**Subir un vídeo**
+
+Heredado:
+
+```bash
+agoras publish --network twitter --action video \
+  --twitter-consumer-key "$KEY" \
+  --twitter-video-url "video.mp4" \
+  --twitter-video-title "My Video"
+```
+
+Nuevo (autoriza una vez y luego sube el vídeo sin opciones de credenciales):
+
+```bash
+agoras x authorize \
+  --consumer-key "$KEY" \
+  --consumer-secret "$SECRET"
+
+agoras x video \
+  --video-url "video.mp4" \
+  --video-title "My Video"
+```
+
+**Flujo de autorización**
+
+Heredado:
+
+```bash
+agoras publish --network twitter --action authorize \
+  --twitter-consumer-key "$KEY" \
+  --twitter-consumer-secret "$SECRET"
+```
+
+Nuevo:
+
+```bash
+agoras x authorize \
+  --consumer-key "$KEY" \
+  --consumer-secret "$SECRET"
+```
+
+## Facebook
+
+**Crear una publicación**
+
+<Callout type="info" title="Cambiado en 2.0">
+
+Facebook ahora requiere autorización OAuth 2.0 primero.
+
+</Callout>
+
+Heredado:
+
+```bash
+agoras publish --network facebook --action post \
+  --facebook-access-token "$TOKEN" \
+  --facebook-object-id "$PAGE_ID" \
+  --status-text "Hello Facebook"
+```
+
+Nuevo (v2.0+):
+
+```bash
+# First, authorize (one-time setup)
+agoras facebook authorize \
+  --client-id "$CLIENT_ID" \
+  --client-secret "$CLIENT_SECRET" \
+  --app-id "$APP_ID" \
+  --object-id "$PAGE_ID"
+
+# Then post (no tokens needed)
+agoras facebook post \
+  --text "Hello Facebook"
+```
+
+**Subir un vídeo**
+
+Heredado:
+
+```bash
+agoras publish --network facebook --action video \
+  --facebook-access-token "$TOKEN" \
+  --facebook-object-id "$PAGE_ID" \
+  --facebook-video-url "video.mp4" \
+  --facebook-video-title "My Video"
+```
+
+Nuevo (v2.0+):
+
+```bash
+# After authorization
+agoras facebook video \
+  --video-url "video.mp4" \
+  --video-title "My Video" \
+  --video-description "Video description"
+```
+
+## Instagram
+
+**Crear una publicación**
+
+<Callout type="info" title="Cambiado en 2.0">
+
+Instagram ahora requiere autorización OAuth 2.0 primero.
+
+</Callout>
+
+Heredado:
+
+```bash
+agoras publish --network instagram --action post \
+  --instagram-access-token "$TOKEN" \
+  --instagram-object-id "$ACCOUNT_ID" \
+  --status-text "Hello Instagram"
+```
+
+Nuevo (v2.0+):
+
+```bash
+# First, authorize (one-time setup)
+agoras instagram authorize \
+  --client-id "$CLIENT_ID" \
+  --client-secret "$CLIENT_SECRET" \
+  --object-id "$ACCOUNT_ID"
+
+# Then post (no tokens needed)
+agoras instagram post \
+  --image-1 "https://example.com/image.jpg" \
+  --text "Hello Instagram"
+```
+
+## LinkedIn
+
+**Crear una publicación**
+
+<Callout type="info" title="Cambiado en 2.0">
+
+LinkedIn ahora requiere autorización OAuth 2.0 primero.
+
+</Callout>
+
+Heredado:
+
+```bash
+agoras publish --network linkedin --action post \
+  --linkedin-access-token "$TOKEN" \
+  --status-text "Hello LinkedIn"
+```
+
+Nuevo (v2.0+):
+
+```bash
+# First, authorize (one-time setup)
+agoras linkedin authorize \
+  --client-id "$CLIENT_ID" \
+  --client-secret "$CLIENT_SECRET" \
+  --object-id "$OBJECT_ID"
+
+# Then post (no tokens needed)
+agoras linkedin post \
+  --text "Hello LinkedIn"
+```
+
+## Discord
+
+**Enviar un mensaje**
+
+Heredado:
+
+```bash
+agoras publish --network discord --action post \
+  --discord-bot-token "$BOT_TOKEN" \
+  --discord-server-name "MyServer" \
+  --discord-channel-name "general" \
+  --status-text "Hello Discord"
+```
+
+Nuevo:
+
+```bash
+agoras discord authorize \
+  --bot-token "$BOT_TOKEN" \
+  --server-name "MyServer" \
+  --channel-name "general"
+
+agoras discord post \
+  --text "Hello Discord"
+```
+
+## YouTube
+
+**Subir un vídeo** (YouTube es solo para vídeo)
+
+<Callout type="info" title="Cambiado en 2.0">
+
+YouTube ahora requiere autorización OAuth 2.0 primero.
+
+</Callout>
+
+Heredado:
+
+```bash
+agoras publish --network youtube --action video \
+  --youtube-client-id "$CLIENT_ID" \
+  --youtube-client-secret "$CLIENT_SECRET" \
+  --youtube-video-url "video.mp4" \
+  --youtube-title "My Video" \
+  --youtube-description "Description" \
+  --youtube-privacy-status "public"
+```
+
+Nuevo (v2.0+):
+
+```bash
+# First, authorize (one-time setup)
+agoras youtube authorize \
+  --client-id "$CLIENT_ID" \
+  --client-secret "$CLIENT_SECRET"
+
+# Then upload (no tokens needed)
+agoras youtube video \
+  --video-url "video.mp4" \
+  --title "My Video" \
+  --description "Description" \
+  --privacy "public"
+```
+
+## TikTok
+
+**Subir un vídeo** (TikTok también admite publicaciones de presentación de
+fotos mediante `agoras tiktok post`)
+
+<Callout type="info" title="Cambiado en 2.0">
+
+TikTok ahora requiere autorización OAuth 2.0 primero.
+
+</Callout>
+
+Heredado:
+
+```bash
+agoras publish --network tiktok --action video \
+  --tiktok-client-key "$KEY" \
+  --tiktok-client-secret "$SECRET" \
+  --tiktok-access-token "$TOKEN" \
+  --tiktok-video-url "video.mp4" \
+  --tiktok-title "My TikTok" \
+  --tiktok-privacy-status "PUBLIC_TO_EVERYONE"
+```
+
+Nuevo (v2.0+):
+
+```bash
+# First, authorize (one-time setup)
+agoras tiktok authorize \
+  --client-key "$KEY" \
+  --client-secret "$SECRET" \
+  --username "$USERNAME"
+
+# Then upload (no tokens needed; --username is authorize-only)
+agoras tiktok video \
+  --video-url "video.mp4" \
+  --title "My TikTok"
+```
+
+## Threads
+
+**Crear una publicación** (plataforma nueva en la CLI)
+
+<Callout type="info" title="Cambiado en 2.0">
+
+Threads ahora requiere autorización OAuth 2.0 primero.
+
+</Callout>
+
+Comando nuevo (v2.0+):
+
+```bash
+# First, authorize (one-time setup)
+agoras threads authorize \
+  --app-id "$APP_ID" \
+  --app-secret "$APP_SECRET"
+
+# Then post (no tokens needed)
+agoras threads post \
+  --text "Hello Threads!"
+```
+
+**Compartir una publicación**
+
+Comando nuevo (v2.0+):
+
+```bash
+# After authorization
+agoras threads share \
+  --post-id "POST_123"
+```
+
+## Notas específicas de cada plataforma
+
+Esta sección destaca mejoras y cambios específicos de cada plataforma en v2.0.
+
+<a id="facebook-1"></a>
+
+### Facebook
+
+- El servidor de callback OAuth2 ya está disponible (sin copiar y pegar URL manualmente)
+- Compatibilidad con Reels y Stories
+- Subida de vídeo mejorada
+- Requiere autorización OAuth 2.0 (usa `agoras facebook authorize`)
+
+<a id="instagram-1"></a>
+
+### Instagram
+
+- Mejoras en OAuth2
+- Mejor validación multimedia
+- Requiere autorización OAuth 2.0 (usa `agoras instagram authorize`)
+
+<a id="linkedin-1"></a>
+
+### LinkedIn
+
+- Servidor de callback OAuth2
+- Formato de publicaciones mejorado
+- Requiere autorización OAuth 2.0 (usa `agoras linkedin authorize`)
+
+<a id="tiktok-1"></a>
+
+### TikTok
+
+- Manejo de vídeo mejorado
+- Compatibilidad con OAuth2
+- Requiere autorización OAuth 2.0 (usa `agoras tiktok authorize`)
+
+<a id="youtube-1"></a>
+
+### YouTube
+
+- Mejor flujo de subida de vídeo
+- Mejoras en OAuth2
+- Requiere autorización OAuth 2.0 (usa `agoras youtube authorize`)
+
+### Plataformas nuevas (v2.0)
+
+Las siguientes plataformas son nuevas en v2.0:
+
+#### Telegram
+
+```python
+from agoras.platforms.telegram import Telegram
+
+async def post_to_telegram():
+    tg = Telegram(telegram_bot_token='...', telegram_chat_id='...')
+    await tg._initialize_client()
+    try:
+        await tg.post(status_text='Hello Telegram!', status_link='https://example.com')
+    finally:
+        await tg.disconnect()
+```
+
+<a id="threads-1"></a>
+
+#### Threads
+
+```python
+from agoras.platforms.threads import Threads
+
+async def post_to_threads():
+    th = Threads(threads_app_id='...', threads_app_secret='...', threads_refresh_token='...')
+    await th._initialize_client()
+    try:
+        await th.post(status_text='Hello Threads!', status_link='https://example.com')
+    finally:
+        await th.disconnect()
+```
+
+#### WhatsApp
+
+```python
+from agoras.platforms.whatsapp import WhatsApp
+
+async def send_to_whatsapp():
+    wa = WhatsApp(whatsapp_access_token='...', whatsapp_phone_number_id='...')
+    await wa._initialize_client()
+    try:
+        await wa.post(status_text='Hello WhatsApp!', status_link='https://example.com')
+    finally:
+        await wa.disconnect()
+```
+
+#### X (Twitter)
+
+X es el nombre de marca renovado de Twitter. Usa `agoras x` en lugar de
+`agoras twitter`.
+
+```python
+from agoras.platforms.x import X
+
+async def post_to_x():
+    x_platform = X(
+        twitter_consumer_key='...',
+        twitter_consumer_secret='...',
+        twitter_oauth_token='...',
+        twitter_oauth_secret='...',
+    )
+    await x_platform._initialize_client()
+    try:
+        await x_platform.post(status_text='Hello X!', status_link='https://example.com')
+    finally:
+        await x_platform.disconnect()
+```

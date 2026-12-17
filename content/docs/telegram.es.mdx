@@ -1,0 +1,362 @@
+---
+title: "Uso de Telegram"
+description: "Envía mensajes, álbumes y vídeos de Telegram usando un token de bot."
+---
+
+<Callout type="info">
+
+Agoras usa `agoras telegram` para las operaciones en Telegram. Consulta la
+[guía de migración](/es/docs/migration/) para actualizar desde `agoras publish`.
+
+</Callout>
+
+Telegram es un servicio de mensajería instantánea y voz sobre IP basado en la
+nube. Agoras puede publicar mensajes, vídeos e imágenes, y gestionar contenido
+programado en Telegram usando la [biblioteca oficial
+python-telegram-bot](https://python-telegram-bot.org/).
+
+**Importante**: Telegram usa tokens de bot para la autenticación. Debes crear un
+bot de Telegram usando @BotFather, obtener un token de bot y encontrar el ID del
+chat (usuario, grupo o canal) antes de usar estas funciones. Las funcionalidades
+de me gusta y compartir no son compatibles con Agoras para Telegram.
+
+## Credenciales necesarias
+
+Antes de usar Agoras con Telegram, deberás extraer manualmente las siguientes
+credenciales. Estas credenciales son necesarias para la autenticación del bot y
+el acceso al chat.
+
+- **Token del bot** (`TELEGRAM_BOT_TOKEN`): el token de autenticación de tu bot de Telegram, obtenido de @BotFather
+- **ID del chat** (`TELEGRAM_CHAT_ID`): el identificador único del chat (usuario, grupo o canal) donde quieres enviar mensajes
+
+Consulta [Credenciales de Telegram](/es/docs/credentials/telegram/) para ver
+instrucciones detalladas sobre cómo crear un bot de Telegram usando @BotFather,
+obtener el token del bot y encontrar tu ID de chat.
+
+Para entornos de CI/CD, consulta [Credenciales de Telegram](/es/docs/credentials/telegram/)
+para ver la configuración de ejecución desatendida.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación del bot (primer paso obligatorio)
+- `post` - Enviar mensajes de texto con enlaces e imágenes (hasta 4 imágenes)
+- `video` - Subir y enviar archivos de vídeo
+- `delete` - Eliminar mensajes
+- `delete-reply` - Eliminar un mensaje de respuesta de Telegram
+- `reply` - Responder a un mensaje
+- `get-post` - Leer una publicación/mensaje por ID (solo CLI; el entorno lanza no compatible)
+- `get-reply` - Leer una respuesta/comentario por ID (solo CLI; el entorno lanza no compatible)
+- `list-posts` - Listar mensajes recientes (solo CLI; el entorno lanza no compatible)
+
+<Callout type="info">
+
+Los subcomandos `get-post`, `get-reply` y `list-posts` existen por uniformidad
+de la CLI con otras plataformas, pero la Bot API de Telegram no puede leer
+mensajes arbitrarios por ID. Invocar estas acciones lanza un error de no
+compatible en tiempo de ejecución. Consulta la [Matriz de compatibilidad de
+acciones](/es/docs/reference/action-support/).
+
+</Callout>
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" con token de bot
+
+</Callout>
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+chat de Telegram:
+
+```bash
+agoras telegram authorize \
+  --bot-token "${TELEGRAM_BOT_TOKEN}" \
+  --chat-id "${TELEGRAM_CHAT_ID}"
+```
+
+Esto hará lo siguiente:
+
+1. Validar tu token de bot y el acceso al chat
+2. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar
+credenciales. Las credenciales se cargan automáticamente desde el
+almacenamiento.
+
+Para entornos de CI/CD, consulta [Credenciales de Telegram](/es/docs/credentials/telegram/)
+para ver la configuración de ejecución desatendida.
+
+## Publicar un mensaje de Telegram
+
+Este comando enviará un mensaje a un chat de Telegram usando tu bot. El mensaje
+puede incluir texto, enlaces y hasta 4 imágenes. Varias imágenes se enviarán
+como un grupo de medios (álbum).
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras telegram post \
+  --text "${STATUS_TEXT}" \
+  --link "${STATUS_LINK}" \
+  --image-1 "${STATUS_IMAGE_URL_1}" \
+  --image-2 "${STATUS_IMAGE_URL_2}" \
+  --image-3 "${STATUS_IMAGE_URL_3}" \
+  --image-4 "${STATUS_IMAGE_URL_4}"
+```
+
+Parámetros:
+
+- `--text`: el contenido de texto de tu mensaje
+- `--link`: una URL a incluir en el mensaje
+- `--image-X`: URL que apuntan a imágenes descargables (JPEG, PNG, JPG)
+
+**Nota**: debes proporcionar al menos uno de `--text`, `--link` o `--image-1`.
+
+<Callout type="warn" title="Obsoleto en 2.0">
+
+El comando `agoras publish --network "telegram"` quedó obsoleto en 2.0 y se
+eliminó en Agoras 3.0. Usa `agoras telegram post` en su lugar.
+
+</Callout>
+
+## Publicar un vídeo de Telegram
+
+Este comando subirá y enviará un archivo de vídeo a un chat de Telegram. El
+vídeo puede incluir un subtítulo.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras telegram video \
+  --video-url "${VIDEO_URL}" \
+  --video-title "${VIDEO_TITLE}"
+```
+
+Parámetros:
+
+- `--video-url`: URL que apunta a un archivo de vídeo descargable (obligatorio)
+- `--video-title`: título del vídeo (opcional, se usa como subtítulo)
+
+**Nota**: `--text` no se acepta en la acción `video`. Para adjuntar un subtítulo
+a un vídeo, usa un archivo YAML con `--content` (consulta [Archivos de
+contenido YAML](/es/docs/content-files/)).
+
+**Requisitos de vídeo**:
+
+- **Formatos admitidos**: MP4, MOV, WebM, AVI, MKV
+- **Límite de tamaño de archivo**: 50 MB para bots normales
+- **El archivo debe ser accesible**: la URL debe apuntar a un archivo de vídeo descargable
+
+## Eliminar un mensaje de Telegram
+
+Este comando eliminará un mensaje de Telegram existente. El bot debe tener
+permiso para eliminar mensajes en el chat.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras telegram delete \
+  --post-id "${TELEGRAM_MESSAGE_ID}"
+```
+
+Parámetros:
+
+- `--post-id`: ID del mensaje a eliminar (obligatorio)
+
+**Nota**: la funcionalidad de me gusta y compartir no es compatible con
+Telegram.
+
+## Publicar en Telegram la última URL de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de la publicación consistirá en el título y el enlace
+de la entrada del feed.
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras utils feed-publish \
+  --network telegram \
+  --mode last \
+  --feed-url "${FEED_URL}" \
+  --max-count "${MAX_COUNT}" \
+  --post-lookback "${POST_LOOKBACK}"
+```
+
+## Publicar en Telegram una URL aleatoria de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de la
+publicación consistirá en el título y el enlace de la entrada del feed.
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras utils feed-publish \
+  --network telegram \
+  --mode random \
+  --feed-url "${FEED_URL}" \
+  --max-post-age "${MAX_POST_AGE}"
+```
+
+## Programación con Google Sheets
+
+Agoras puede programar mensajes de Telegram usando Google Sheets. Esto te
+permite planificar y automatizar el envío de mensajes.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network telegram \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "Telegram" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras telegram authorize` primero antes de usar este comando.
+
+</Callout>
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `status_text`: contenido de texto del mensaje
+- `status_link`: URL a incluir en el mensaje
+- `status_image_url_1` a `status_image_url_4`: URL de imágenes (opcional)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+status_text,status_link,status_image_url_1,status_image_url_2,status_image_url_3,status_image_url_4,date,hour,state
+"This is a test Telegram post","https://agoras.dev/en/latest/","https://example.com/image1.jpg","https://example.com/image2.jpg","","","21-11-2022","17","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network telegram` para procesar publicaciones de Telegram desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)
+
+### Funciones y limitaciones de Telegram
+
+**Formato de mensajes**:
+
+- Admite modos de análisis HTML, Markdown y MarkdownV2
+- Formato de texto enriquecido (negrita, cursiva, enlaces, bloques de código)
+- El modo de análisis predeterminado es HTML
+
+**Grupos de medios**:
+
+- Se pueden enviar varias imágenes como un álbum (grupo de medios)
+- Hasta 10 elementos por grupo de medios
+- Todos los elementos deben ser del mismo tipo (todas fotos o todos vídeos)
+- Subtítulo solo en el primer elemento
+
+**Límites de subida de archivos**:
+
+- **Tamaño máximo de archivo**: 50 MB para todos los tipos de archivo
+- **Formatos de vídeo admitidos**: MP4, MOV, WebM, AVI, MKV
+- **Formatos de imagen admitidos**: JPEG, PNG, JPG, GIF
+
+**Permisos de bot necesarios**:
+
+- **Send Messages**: para publicar contenido de texto (obligatorio para todas las acciones)
+- **Send Media**: para subir fotos y vídeos (obligatorio para acciones multimedia)
+- **Delete Messages**: para eliminar mensajes (obligatorio para la acción delete)
+
+**Tipos de chat**:
+
+- **Chats privados**: mensajes directos a usuarios
+- **Grupos**: hasta 200 000 miembros
+- **Canales**: suscriptores ilimitados
+- **Supergrupos**: funciones avanzadas y miembros ilimitados
+
+**Limitaciones**:
+
+- La funcionalidad de me gusta/reacciones no es compatible
+- La funcionalidad de compartir/republicar no es compatible
+- El bot debe añadirse a grupos/canales y tener los permisos adecuados
+- Las URL de archivos deben ser públicamente accesibles para su descarga
+- Limitación de velocidad: 30 mensajes/segundo a chats diferentes, 1 mensaje/segundo al mismo chat
+
+### Obtener el ID de tu mensaje
+
+**Desde la salida de Agoras**:
+
+Cuando creas un mensaje de Telegram con Agoras, se imprimirá el ID del mensaje
+(en formato JSON) en la consola:
+
+```bash
+$ agoras telegram post \
+      --text "This is a test post"
+$ {"id":"123456789"}
+```
+
+`123456789` es el ID del mensaje.
+
+**Desde el cliente de Telegram**:
+
+1. Reenvía un mensaje del chat a @userinfobot o @getidsbot
+2. El bot responderá con el ID del chat y el ID del mensaje
+3. Usa el ID del mensaje con `--post-id`
+
+### Descubrir el ID del chat
+
+**Para chats privados**:
+
+- Inicia una conversación con @userinfobot
+- El bot responderá con tu ID de usuario
+- Usa este ID como `--chat-id`
+
+**Para grupos**:
+
+- Añade @getidsbot a tu grupo
+- Envía cualquier mensaje en el grupo
+- El bot responderá con el ID del grupo
+- Usa este ID como `--chat-id`
+
+**Para canales**:
+
+- Añade @getidsbot a tu canal como administrador
+- Publica cualquier mensaje en el canal
+- El bot responderá con el ID del canal
+- Usa este ID como `--chat-id`
+
+**Nota**: los ID de canal empiezan con `-100`, los ID de grupo empiezan con `-`
+y los ID de usuario son números positivos.
+
+### Modos de análisis
+
+Telegram admite tres modos de análisis para dar formato a los mensajes:
+
+- **HTML**: usa etiquetas HTML para dar formato (predeterminado)
+  - Ejemplo: `<b>bold</b>`, `<i>italic</i>`, `<a href="url">link</a>`
+- **Markdown**: usa sintaxis Markdown
+  - Ejemplo: `*bold*`, `_italic_`, `[link](url)`
+- **MarkdownV2**: Markdown mejorado con más funciones
+  - Ejemplo: `*bold*`, `_italic_`, `[link](url)`
+
+Define el modo de análisis con el parámetro `--parse-mode` (predeterminado:
+HTML).

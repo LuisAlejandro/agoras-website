@@ -1,0 +1,44 @@
+---
+title: "Guía de migración: del formato heredado a la nueva CLI"
+description: "Pasa del comando heredado agoras publish a la CLI centrada en plataformas y a la estructura de paquetes v2."
+---
+
+<Callout type="info">
+
+**División de paquetes v2.0**: esta guía cubre la migración de la CLI (v2.0+).
+Para ver la división de paquetes de v2.0 y los cambios de rutas de importación,
+consulta las secciones siguientes sobre "Instalación de paquetes" y "Cambios
+en las rutas de importación".
+
+</Callout>
+
+## Descripción general
+
+Agoras usa una estructura de CLI centrada en plataformas que es más intuitiva,
+más fácil de descubrir y está alineada con cómo los usuarios piensan sobre las
+operaciones en redes sociales. Esta guía te ayuda a migrar del comando heredado
+`agoras publish` al nuevo formato `agoras <platform> <action>`.
+
+Esta guía de migración se organiza en las siguientes secciones:
+
+- [Instalación de paquetes](/es/docs/migration/installation/)
+- [Cambios en las rutas de importación](/es/docs/migration/imports/)
+- [Comandos de la CLI](/es/docs/migration/cli/)
+- [Migración plataforma por plataforma](/es/docs/migration/platforms/)
+- [Comandos de automatización](/es/docs/migration/automation/)
+- [Probar tu migración](/es/docs/migration/testing/)
+- [Migración de CI/CD](/es/docs/migration/cicd/)
+- [Referencia completa de parámetros](/es/docs/migration/reference/)
+- [Preguntas frecuentes](/es/docs/migration/faq/)
+- [Cómo obtener ayuda](/es/docs/migration/getting-help/)
+
+## Inicio rápido
+
+Si tienes prisa, esta es la ruta más rápida de migración:
+
+1. **Actualiza la instalación**: `pip install agoras>=2.0.0` (`>=2.1.0` si dependes de opciones de credenciales en acciones de plataforma — ese patrón se eliminó en 2.1.0)
+2. **Actualiza los comandos**: reemplaza `agoras publish --network <platform> --action <action>` por `agoras <platform> <action>`
+3. **Actualiza los parámetros**: elimina los prefijos de plataforma (p. ej., `--twitter-consumer-key` → `--consumer-key`) y pasa los parámetros de credenciales solo en `agoras <platform> authorize` (desde 2.1.0), no en los comandos de acción
+4. **Autoriza primero**: ejecuta `agoras <platform> authorize` antes de las acciones en todas las plataformas (OAuth mediante navegador para Facebook, Instagram, etc.; credenciales de CLI o variables de entorno para X, Discord, Telegram, WhatsApp)
+
+Para información detallada, consulta las secciones siguientes.

@@ -1,0 +1,308 @@
+---
+title: "Preguntas frecuentes"
+description: "Respuestas a preguntas comunes y errores frecuentes al migrar a la CLI de Agoras v2."
+---
+
+## Instalación y paquetes
+
+### P: ¿Necesito instalar los 5 paquetes por separado?
+
+R: No. Instalar `pip install agoras` instala automáticamente los 5 paquetes
+como dependencias. Solo necesitas instalar paquetes por separado si quieres
+usar Agoras como biblioteca de Python sin la CLI.
+
+### P: ¿Puedo instalar solo paquetes específicos?
+
+R: Sí, para casos de uso avanzados. Consulta [Instalación de paquetes
+(v2.0+)](/es/docs/migration/installation/) para más detalles. La mayoría de
+usuarios deberían instalar el paquete principal `agoras`.
+
+### P: ¿Cuál es la diferencia entre agoras y agoras-platforms?
+
+R: El paquete `agoras` incluye la herramienta CLI y todas las dependencias. El
+paquete `agoras-platforms` incluye todas las implementaciones de plataformas
+pero no la CLI - úsalo si estás creando integraciones de Python sin la interfaz
+de línea de comandos.
+
+## Comandos de la CLI
+
+### P: ¿Por qué cambió el formato de los comandos?
+
+R: El formato nuevo es más intuitivo y fácil de descubrir. En lugar de
+`agoras publish --network twitter --action post`, ahora usas `agoras x post`.
+Esto facilita descubrir qué acciones admite cada plataforma y reduce la longitud
+de los comandos.
+
+### P: ¿Todavía puedo usar agoras publish?
+
+R: No — el comando heredado `agoras publish` se eliminó en Agoras 3.0. Migra a
+los comandos por plataforma (consulta la guía de migración); `agoras utils
+feed-publish` reemplaza a los comandos de automatización de feeds.
+
+### P: ¿Cuál es la diferencia entre los comandos de plataforma y los comandos utils?
+
+R: Los **comandos de plataforma** (p. ej., `agoras x post`) son para operaciones
+directas de plataforma y usan nombres simplificados de parámetros de
+**contenido** (`--text`, `--image-1`). Los **comandos utils** (p. ej.,
+`agoras utils feed-publish`) automatizan feeds y programaciones. Desde
+**2.1.0**, ambos usan el mismo modelo de autenticación: ejecuta
+`agoras <platform> authorize` o define variables de entorno de la plataforma.
+Las opciones de credenciales de la CLI no se aceptan en acciones ni en utils
+(el comando heredado `agoras publish`, que las aceptaba, se eliminó en
+Agoras 3.0).
+
+### P: ¿Por qué los comandos utils usan parámetros con prefijo?
+
+R: Desde **2.1.0**, los comandos utils ya no usan parámetros de **credenciales**
+con prefijo. Siguen usando opciones de feed y Google Sheets (`--feed-url`,
+`--sheets-id`, etc.). `schedule-run` requiere `--network` — ejecuta una
+plataforma por invocación.
+
+## Autorización
+
+### P: ¿Por qué necesito ejecutar authorize primero en algunas plataformas?
+
+R: Las **plataformas OAuth 2.0** (Facebook, Instagram, LinkedIn, YouTube,
+TikTok, Threads) requieren un paso de autorización interactiva único. Esto es
+más seguro que pasar tokens directamente y permite la renovación automática de
+tokens.
+
+Desde **2.1.0**, **X, Discord, Telegram y WhatsApp** también requieren
+`agoras <platform> authorize` (o variables de entorno) antes de las acciones.
+Las opciones de credenciales de la CLI ya no se aceptan en `post`, `video` y
+otros comandos de acción. Consulta [Errores comunes de
+migración](/es/docs/migration/faq/#common-migration-pitfalls) más abajo para ver
+ejemplos de incorrecto frente a correcto.
+
+### P: ¿Necesito volver a autorizar si actualizo?
+
+R: Depende de la actualización. Para actualizaciones ordinarias de 2.x, no —
+una vez autorizado, tus tokens se conservan y se mantienen, y solo necesitas
+volver a autorizar si revocas el acceso o tus tokens caducan.
+
+**Excepción — el cambio de perfiles de credenciales de 2.x:** la versión que
+introdujo `--profile` y las claves de almacenamiento compuestas `app@account`
+cambió cómo se almacenan y leen los tokens. Las cuentas almacenadas previamente
+no se leen automáticamente con las claves nuevas, por lo que **cada cuenta
+existente debe volver a autorizarse una vez** tras actualizar más allá de esa
+versión: ejecuta `agoras <platform> authorize` (o define las variables de
+entorno de la plataforma) para cada cuenta que uses.
+
+### P: ¿Dónde se almacenan los tokens?
+
+R: Los tokens se almacenan en una ubicación segura de tu sistema. La ubicación
+exacta depende de tu sistema operativo. Consulta la [referencia de la
+API](https://reference.agoras.dev/) para más detalles sobre el almacenamiento
+de tokens. Para más información, revisa la documentación de autenticación en la
+referencia de la API.
+
+### P: ¿Cómo revoco la autorización?
+
+R: Puedes revocar la autorización mediante la consola de desarrollador de la
+plataforma (Facebook Developer Portal, Google Cloud Console, etc.). Agoras
+detectará automáticamente los tokens revocados y te pedirá volver a autorizar.
+
+## Nombres de parámetros
+
+### P: ¿Por qué cambiaron los nombres de los parámetros?
+
+R: Los nombres de los parámetros se simplificaron para mejorar la usabilidad.
+Por ejemplo, `--status-text` pasó a ser `--text`. Los parámetros de credenciales
+como `--consumer-key` pertenecen a `agoras <platform> authorize` (o a las
+variables de entorno), no a los comandos de acción desde 2.1.0.
+
+### P: ¿Todavía puedo usar los nombres de parámetros antiguos?
+
+R: En los comandos de plataforma, los nombres de parámetros antiguos no son
+compatibles. Los comandos utils no aceptan parámetros de credenciales — usa
+`agoras <platform> authorize` o variables de entorno. Consulta [Referencia
+completa de parámetros](/es/docs/migration/reference/) para ver la referencia
+completa de parámetros.
+
+### P: ¿Por qué algunos parámetros son diferentes en los comandos utils?
+
+R: Desde **2.1.0**, los utils y las acciones de plataforma comparten el mismo
+modelo de autenticación (`authorize` o variables de entorno). Los comandos de
+acción de plataforma usan solo nombres de contenido simplificados; las
+credenciales no se aceptan en `post`, `video`, utils ni comandos similares.
+
+## Rutas de importación (Python)
+
+### P: ¿Necesito actualizar mis importaciones de Python?
+
+R: Sí, si estás usando Agoras como biblioteca de Python. Todas las rutas de
+importación han cambiado debido a la división de paquetes. Consulta la sección
+[Cambios en las rutas de importación (v2.0)](/es/docs/migration/imports/) para
+ver una correspondencia completa.
+
+### P: ¿Dónde puedo encontrar la correspondencia de importaciones?
+
+R: Consulta la sección [Cambios en las rutas de importación
+(v2.0)](/es/docs/migration/imports/). Proporciona tablas completas que
+corresponden las importaciones antiguas de v1.x con las nuevas de v2.0.
+
+### P: ¿Qué hago si mis importaciones no funcionan?
+
+R: Primero, asegúrate de haber instalado los paquetes correctos. Si usas
+`agoras-platforms`, asegúrate de que está instalado. Si usas `agoras-core`,
+asegúrate de que todas las dependencias están instaladas. Comprueba la tabla de
+correspondencia de importaciones y verifica que tus rutas de importación
+coinciden con la nueva estructura. Si los problemas persisten, abre una
+incidencia en GitHub.
+
+## Calendario de migración
+
+### P: ¿Cuánto tiempo se admitirán los comandos heredados?
+
+R: El comando heredado `agoras publish` se admitió con advertencias de
+obsolescencia durante todas las versiones de Agoras 2.x y se eliminó en
+Agoras 3.0. Migra tus comandos al formato nuevo.
+
+### P: ¿Cuándo debería migrar?
+
+R: Puedes migrar en cualquier momento. Los comandos heredados siguen
+funcionando, así que puedes migrar gradualmente. Recomendamos empezar con
+scripts no críticos y luego pasar al código de producción cuando te sientas
+cómodo con el formato nuevo.
+
+### P: ¿Puedo migrar gradualmente?
+
+R: ¡Sí! Puedes usar comandos antiguos y nuevos durante el período de
+transición. Empieza migrando scripts nuevos al formato nuevo y luego actualiza
+gradualmente los scripts existentes. La ayuda por plataforma
+(`agoras x --help`) muestra el formato de comando nuevo.
+
+## Errores comunes de migración
+
+1. **Pasar credenciales en acciones de plataforma (eliminado en 2.1.0)**
+
+   Incorrecto:
+
+   ```bash
+   agoras x post --consumer-key "$KEY" --text "Hello"
+   ```
+
+   Correcto:
+
+   ```bash
+   agoras x authorize --consumer-key "$KEY" --consumer-secret "$SECRET"
+   agoras x post --text "Hello"
+   ```
+
+2. **Usar nombres de parámetros antiguos**
+
+   Incorrecto:
+
+   ```bash
+   agoras x post --status-text "Hello"
+   ```
+
+   Correcto:
+
+   ```bash
+   agoras x post --text "Hello"
+   ```
+
+3. **Usar el comando twitter obsoleto**
+
+   Incorrecto:
+
+   ```bash
+   agoras twitter post --text "Hello"
+   ```
+
+   Correcto:
+
+   ```bash
+   agoras x post --text "Hello"
+   ```
+
+4. **Usar el comando de plataforma para automatización de feeds**
+
+   Incorrecto:
+
+   ```bash
+   agoras x last-from-feed --feed-url "feed.xml"
+   ```
+
+   Correcto:
+
+   ```bash
+   agoras utils feed-publish --network x --mode last --feed-url "feed.xml"
+   ```
+
+5. **Olvidar --network en los comandos utils**
+
+   Incorrecto:
+
+   ```bash
+   agoras utils feed-publish --mode last --feed-url "feed.xml"
+   ```
+
+   Correcto:
+
+   ```bash
+   agoras utils feed-publish --network x --mode last --feed-url "feed.xml"
+   ```
+
+6. **Usar opciones de credenciales en comandos utils (eliminado en 2.1.0)**
+
+   Incorrecto:
+
+   ```bash
+   agoras utils feed-publish --network x --x-consumer-key "$KEY"
+   ```
+
+   Correcto:
+
+   ```bash
+   agoras x authorize  # once, or set TWITTER_* env vars
+   agoras utils feed-publish --network x --mode last --feed-url "feed.xml"
+   ```
+
+## Solución de problemas
+
+### P: Recibo errores "command not found"
+
+R: Asegúrate de que Agoras está instalado correctamente: `pip install agoras`.
+Verifica la instalación: `agoras --version`. Si usas un entorno virtual,
+asegúrate de que está activado. Comprueba que el comando `agoras` está en tu
+PATH.
+
+### P: Mis scripts antiguos no funcionan
+
+R: Los scripts antiguos que usaban `agoras publish` dejaron de funcionar en
+Agoras 3.0, cuando se eliminó el comando. Migra a los comandos por plataforma
+(`agoras <platform> <action>`) o a `agoras utils feed-publish` para
+automatización de feeds. Al migrar, comprueba:
+
+- ¿Estás usando los nombres de parámetros nuevos?
+- ¿Has actualizado a v3.0+?
+- Para plataformas OAuth, ¿has ejecutado `authorize` primero?
+
+### P: Veo advertencias de obsolescencia
+
+R: Las advertencias de obsolescencia en Agoras 2.x indicaban comandos o
+parámetros antiguos que se eliminarían en Agoras 3.0. El comando heredado
+`agoras publish` se eliminó en 3.0; actualiza tus comandos al formato nuevo.
+
+### P: Falla la autorización OAuth
+
+R: Comprueba que:
+
+- Las credenciales de tu aplicación (ID de cliente, secreto de cliente) son correctas
+- Tu URI de redirección coincide con la configurada en la consola de desarrollador de la plataforma
+- Tienes los permisos/ámbitos necesarios habilitados en tu aplicación
+- Tu aplicación está aprobada para uso en producción (si la plataforma lo requiere)
+
+### P: El comando de plataforma dice "not authorized"
+
+R: Para plataformas OAuth, debes ejecutar `agoras <platform> authorize`
+primero. Después de la autorización, los tokens se almacenan y no necesitas
+autorizar de nuevo a menos que revoques el acceso.
+
+### P: El comando utils falla con "network not specified"
+
+R: Los comandos utils requieren el parámetro `--network` para especificar qué
+plataforma usar. Por ejemplo:
+`agoras utils feed-publish --network x --mode last ...`

@@ -1,0 +1,331 @@
+---
+title: "Uso de X (antes Twitter)"
+description: "Publica, crea hilos, da me gusta, comparte, elimina y automatiza contenido en X (antes Twitter)."
+---
+
+<Callout type="info">
+
+Agoras usa `agoras x` para las operaciones en X (antes Twitter). Consulta la
+[guía de migración](/es/docs/migration/) para actualizar desde `agoras publish`.
+
+</Callout>
+
+<Callout type="warn" title="Obsoleto en 2.0">
+
+El comando `agoras twitter` está obsoleto. Usa `agoras x` en su lugar.
+
+</Callout>
+
+X (antes Twitter) es una red social que permite publicar mensajes cortos
+(llamados publicaciones) de hasta 280 caracteres. Agoras ofrece compatibilidad
+completa con la CLI para publicar, dar me gusta, compartir y eliminar contenido
+de X.
+
+**Importante**: X ahora requiere una suscripción de pago para ciertas partes de
+la API. El nivel gratuito te permitirá publicar y eliminar publicaciones de X,
+pero puede tener limitaciones en me gusta o retuits según tu nivel de acceso a
+la API.
+
+## Credenciales necesarias
+
+Antes de usar Agoras con X, deberás extraer manualmente las siguientes
+credenciales de tu cuenta de desarrollador de X. Estas credenciales son
+necesarias para la autenticación y el acceso a la API.
+
+- **Clave de API** (`TWITTER_CONSUMER_KEY`): la clave de API de tu aplicación de X, también conocida como clave de consumidor
+- **Secreto de clave de API** (`TWITTER_CONSUMER_SECRET`): el secreto de clave de API de tu aplicación de X, también conocido como secreto de consumidor
+
+Consulta [Credenciales de X (antes Twitter)](/es/docs/credentials/x/) para ver
+instrucciones detalladas sobre cómo obtener estas credenciales en el Portal de
+desarrolladores de X.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación OAuth 1.0a (primer paso obligatorio)
+- `post` - Crear publicaciones de texto e imágenes (hasta 4 imágenes)
+- `video` - Subir vídeos
+- `thread` - Publicar un hilo ordenado de respuestas encadenadas desde un archivo de contenido YAML
+- `like` - Dar me gusta a publicaciones
+- `share` - Retuitear/compartir publicaciones
+- `delete` - Eliminar tus propias publicaciones
+- `delete-reply` - Eliminar una respuesta que publicaste
+- `reply` - Responder a un tweet
+- `get-post` - Leer una publicación/mensaje por ID
+- `get-reply` - Leer una respuesta/comentario por ID
+- `list-posts` - Listar los tweets recientes del usuario autenticado
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" de OAuth 1.0a
+
+</Callout>
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+cuenta de X:
+
+```bash
+agoras x authorize \
+  --consumer-key "${TWITTER_CONSUMER_KEY}" \
+  --consumer-secret "${TWITTER_CONSUMER_SECRET}"
+```
+
+Esto hará lo siguiente:
+
+1. Abrir tu navegador en la página de autorización OAuth de X
+2. Pedirte que concedas permisos a Agoras
+3. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar tokens
+OAuth. Las credenciales se cargan automáticamente desde el almacenamiento.
+
+Para entornos de CI/CD, consulta [Credenciales de X (antes Twitter)](/es/docs/credentials/x/)
+para ver la configuración de ejecución desatendida.
+
+## Publicar un tweet
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras x post \
+  --text "${STATUS_TEXT}" \
+  --image-1 "${IMAGE_URL_1}" \
+  --image-2 "${IMAGE_URL_2}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras x authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Publicar un hilo
+
+<Callout type="info" title="Añadido en 2.1" />
+
+`thread` solo funciona con YAML. Cada entrada puede incluir
+texto/enlace/imágenes **o** una URL de vídeo. Agoras publica la primera
+entrada y luego responde en orden usando el ID del tweet anterior. La salida es
+un envoltorio JSON (consulta [Archivos de contenido
+YAML](/es/docs/content-files/)).
+
+Ejemplo:
+
+```bash
+agoras x thread --content thread.yaml
+```
+
+`thread.yaml`:
+
+```yaml
+version: 1
+entries:
+  - text: First tweet
+  - text: Second tweet
+    images:
+      - https://cdn.example.com/a.jpg
+  - text: Closing with video
+    video_url: https://cdn.example.com/clip.mp4
+```
+
+## Dar me gusta a un tweet
+
+**Formato nuevo**:
+
+```bash
+agoras x like \
+  --post-id "${TWEET_ID}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras x authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Compartir un tweet (retuitear)
+
+**Formato nuevo**:
+
+```bash
+agoras x share \
+  --post-id "${TWEET_ID}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras x authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Eliminar un tweet
+
+**Formato nuevo**:
+
+```bash
+agoras x delete \
+  --post-id "${TWEET_ID}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras x authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Subir un vídeo
+
+**Formato nuevo**:
+
+```bash
+agoras x video \
+  --video-url "${VIDEO_URL}" \
+  --video-title "${VIDEO_TITLE}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras x authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Publicar en X la última URL de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de la publicación consistirá en el título y el enlace
+de la entrada del feed.
+
+<Callout type="info">
+
+Debes ejecutar `agoras x authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+  --network x \
+  --mode last \
+  --feed-url "${FEED_URL}" \
+  --max-count "${MAX_COUNT}" \
+  --post-lookback "${POST_LOOKBACK}"
+```
+
+<Callout type="info">
+
+El alias `--network twitter` está obsoleto. Usa `--network x` en su lugar.
+
+</Callout>
+
+## Publicar en X una URL aleatoria de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de la
+publicación consistirá en el título y el enlace de la entrada del feed.
+
+<Callout type="info">
+
+Debes ejecutar `agoras x authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+  --network x \
+  --mode random \
+  --feed-url "${FEED_URL}" \
+  --max-post-age "${MAX_POST_AGE}"
+```
+
+<Callout type="info">
+
+El alias `--network twitter` está obsoleto. Usa `--network x` en su lugar.
+
+</Callout>
+
+## Programación con Google Sheets
+
+Agoras puede programar publicaciones de X usando Google Sheets. Esto te permite
+planificar y automatizar la publicación de contenido.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network x \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "X" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras x authorize` primero antes de usar este comando.
+
+</Callout>
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `status_text`: contenido de texto de la publicación
+- `status_link`: URL a incluir en la publicación
+- `status_image_url_1` a `status_image_url_4`: URL de imágenes (opcional)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+status_text,status_link,status_image_url_1,status_image_url_2,status_image_url_3,status_image_url_4,date,hour,state
+"This is a test X post","https://agoras.dev/en/latest/","https://pbs.twimg.com/media/Ej3d42zXsAEfDCr?format=jpg","https://pbs.twimg.com/media/Ej3d42zXsAEfDCr?format=jpg","","","21-11-2022","17","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network x` para procesar publicaciones de X desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)
+
+<a id="how-to-get-twitter-post-id"></a>
+
+### Cómo obtener el parámetro --post-id
+
+## Extraerlo del sitio web de X
+
+El parámetro de ID de publicación es necesario para eliminar publicaciones.
+Puedes extraerlo de la URL de la publicación:
+
+```text
+https://twitter.com/XXXXX/status/NNNNNNNNNNN
+```
+
+`NNNNNNNNNNN` es el ID de la publicación.
+
+## Usar Agoras
+
+Cuando creas una publicación de X con Agoras, se imprimirá el ID de la
+publicación (en formato JSON) en la consola. Puedes copiarlo desde ahí y usarlo
+en otros comandos. Por ejemplo:
+
+```bash
+$ agoras x post --text "This is a test post"
+$ {"id":"NNNNNNNNNNN"}
+```
+
+`NNNNNNNNNNN` es el ID de la publicación.

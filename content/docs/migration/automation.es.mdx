@@ -1,0 +1,96 @@
+---
+title: "Migración de comandos de automatización"
+description: "Migra la publicación de feeds y la programación con Google Sheets a los comandos utils."
+---
+
+La automatización de utils (`feed-publish`, `schedule-run`) invoca los
+envoltorios de plataforma mediante el ejecutor compartido de plataformas, no
+`agoras publish`.
+
+## Automatización de feeds
+
+**Publicar la última entrada de un feed**
+
+Heredado:
+
+```bash
+agoras publish --network twitter --action last-from-feed \
+  --feed-url "https://example.com/feed.xml" \
+  --feed-max-count 1 \
+  --twitter-consumer-key "$KEY" \
+  --twitter-consumer-secret "$SECRET" \
+  --twitter-oauth-token "$TOKEN" \
+  --twitter-oauth-secret "$OAUTH_SECRET"
+```
+
+Nuevo (2.1.0+):
+
+```bash
+# Authorize once, or set TWITTER_* env vars for CI
+agoras utils feed-publish \
+  --network x \
+  --mode last \
+  --feed-url "https://example.com/feed.xml" \
+  --max-count 1
+```
+
+<Callout type="info">
+
+El alias `--network twitter` está obsoleto. Usa `--network x` en su lugar. Los
+comandos utils aceptan `twitter` de forma silenciosa (sin advertencia en stderr).
+El comando heredado `agoras publish` (que emitía la advertencia) se eliminó en
+Agoras 3.0.
+
+</Callout>
+
+**Publicar una entrada aleatoria de un feed**
+
+Heredado:
+
+```bash
+agoras publish --network facebook --action random-from-feed \
+  --feed-url "https://example.com/feed.xml" \
+  --facebook-access-token "$TOKEN"
+```
+
+Nuevo (2.1.0+):
+
+```bash
+agoras utils feed-publish \
+  --network facebook \
+  --mode random \
+  --feed-url "https://example.com/feed.xml"
+```
+
+## Automatización de programaciones
+
+**Ejecutar publicaciones programadas**
+
+Heredado:
+
+```bash
+agoras publish --network twitter --action schedule \
+  --google-sheets-id "$SHEET_ID" \
+  --google-sheets-name "Schedule" \
+  --google-sheets-client-email "$EMAIL" \
+  --google-sheets-private-key "$KEY" \
+  --twitter-consumer-key "$KEY"
+```
+
+Nuevo (2.1.0+):
+
+```bash
+agoras utils schedule-run \
+  --network x \
+  --sheets-id "$SHEET_ID" \
+  --sheets-name "Schedule" \
+  --sheets-client-email "$EMAIL" \
+  --sheets-private-key "$KEY"
+```
+
+<Callout type="info">
+
+`schedule-run` requiere `--network`. Ejecuta trabajos separados para cada
+plataforma. El alias `--network twitter` está obsoleto; usa `--network x`.
+
+</Callout>

@@ -1,0 +1,340 @@
+---
+title: "Uso de Discord"
+description: "Envía mensajes, vídeos e hilos de Discord con un token de bot."
+---
+
+<Callout type="info">
+
+Agoras usa `agoras discord` para las operaciones en Discord. Consulta la [guía
+de migración](/es/docs/migration/) para actualizar desde `agoras publish`.
+
+</Callout>
+
+Discord es una plataforma de comunicación diseñada para crear comunidades.
+Incluye canales de texto, canales de voz y capacidades avanzadas de
+intercambio de medios. Agoras puede publicar mensajes, vídeos e imágenes, y
+gestionar contenido programado en Discord usando la [biblioteca oficial
+Discord.py](https://discordpy.readthedocs.io/).
+
+**Importante**: Discord usa tokens de bot para la autenticación. Debes crear
+una aplicación y un bot de Discord, y luego invitarlo a tu servidor con los
+permisos adecuados antes de usar estas funciones. La funcionalidad de compartir
+no es compatible con Agoras para Discord.
+
+## Credenciales necesarias
+
+Antes de usar Agoras con Discord, deberás extraer manualmente las siguientes
+credenciales de tu aplicación de Discord en el Portal de desarrolladores de
+Discord. Estas credenciales son necesarias para la autenticación del bot y el
+acceso al servidor.
+
+- **Token del bot** (`DISCORD_BOT_TOKEN`): el token de autenticación de tu bot de Discord, obtenido del Portal de desarrolladores de Discord
+- **Nombre del servidor** (`DISCORD_SERVER_NAME`): el nombre exacto del servidor de Discord donde tu bot es miembro
+- **Nombre del canal** (`DISCORD_CHANNEL_NAME`): el nombre exacto del canal de texto donde quieres publicar (sin el símbolo #)
+
+Consulta [Credenciales de Discord](/es/docs/credentials/discord/) para ver
+instrucciones detalladas sobre cómo crear una aplicación de Discord, configurar
+un bot, invitarlo a tu servidor y obtener estas credenciales.
+
+Para entornos de CI/CD, consulta [Credenciales de Discord](/es/docs/credentials/discord/)
+para ver la configuración de ejecución desatendida.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación del bot (primer paso obligatorio)
+- `post` - Enviar mensajes de texto con enlaces e imágenes (hasta 4 imágenes)
+- `video` - Subir y enviar archivos de vídeo
+- `thread` - Crear un hilo público de canal de texto desde un archivo de contenido YAML
+- `delete` - Eliminar mensajes
+- `delete-reply` - Eliminar un mensaje de respuesta
+- `reply` - Responder a un mensaje
+- `get-post` - Leer una publicación/mensaje por ID
+- `get-reply` - Leer una respuesta/comentario por ID
+- `list-posts` - Listar mensajes recientes en el canal configurado
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" con token de bot
+
+</Callout>
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+servidor de Discord:
+
+```bash
+agoras discord authorize \
+  --bot-token "${DISCORD_BOT_TOKEN}" \
+  --server-name "${DISCORD_SERVER_NAME}" \
+  --channel-name "${DISCORD_CHANNEL_NAME}"
+```
+
+Esto hará lo siguiente:
+
+1. Validar tu token de bot y el acceso al servidor/canal
+2. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar
+credenciales. Las credenciales se cargan automáticamente desde el
+almacenamiento.
+
+Para entornos de CI/CD, consulta [Credenciales de Discord](/es/docs/credentials/discord/)
+para ver la configuración de ejecución desatendida.
+
+## Publicar un mensaje de Discord
+
+Este comando enviará un mensaje a un canal de Discord usando tu bot. El
+mensaje puede incluir texto, enlaces y hasta 4 imágenes. Los enlaces generarán
+automáticamente embeds enriquecidos con vistas previas cuando sea posible.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras discord post \
+  --text "${STATUS_TEXT}" \
+  --link "${STATUS_LINK}" \
+  --image-1 "${STATUS_IMAGE_URL_1}" \
+  --image-2 "${STATUS_IMAGE_URL_2}" \
+  --image-3 "${STATUS_IMAGE_URL_3}" \
+  --image-4 "${STATUS_IMAGE_URL_4}"
+```
+
+Parámetros:
+
+- `--text`: el contenido de texto de tu mensaje
+- `--link`: una URL que se incrustará como vista previa enriquecida
+- `--image-X`: URL que apuntan a imágenes descargables (JPEG, PNG, JPG)
+
+**Nota**: debes proporcionar al menos uno de `--text`, `--link` o `--image-1`.
+
+<Callout type="warn" title="Obsoleto en 2.0">
+
+El comando `agoras publish --network "discord"` quedó obsoleto en 2.0 y se
+eliminó en Agoras 3.0. Usa `agoras discord post` en su lugar.
+
+</Callout>
+
+## Publicar un hilo de Discord
+
+<Callout type="info" title="Añadido en 2.1" />
+
+`thread` solo funciona con YAML. Agoras publica la primera entrada en el canal
+de texto configurado, crea un hilo público llamado `thread_name` y luego envía
+las entradas restantes en ese hilo. Consulta [Archivos de contenido
+YAML](/es/docs/content-files/).
+
+Ejemplo:
+
+```bash
+agoras discord thread --content discord-thread.yaml
+```
+
+`discord-thread.yaml`:
+
+```yaml
+version: 1
+thread_name: Release discussion
+auto_archive_duration: 1440
+entries:
+  - text: Starter message
+  - text: Follow-up in the thread
+```
+
+## Publicar un vídeo de Discord
+
+Este comando subirá y enviará un archivo de vídeo a un canal de Discord. El
+vídeo puede incluir un título y una descripción que se mostrarán en un embed
+enriquecido junto al archivo de vídeo.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras discord video \
+  --video-url "${DISCORD_VIDEO_URL}" \
+  --video-title "${DISCORD_VIDEO_TITLE}"
+```
+
+Parámetros:
+
+- `--video-url`: URL que apunta a un archivo de vídeo descargable (obligatorio)
+- `--video-title`: título del vídeo (opcional)
+
+**Requisitos de vídeo**:
+
+- **Formatos admitidos**: MP4, MOV, WebM, AVI
+- **Límite de tamaño de archivo**: 8 MB para usuarios normales de Discord, 50 MB para usuarios de Nitro
+- **El archivo debe ser accesible**: la URL debe apuntar a un archivo de vídeo descargable
+
+## Eliminar un mensaje de Discord
+
+Este comando eliminará un mensaje de Discord existente. El bot debe tener
+permiso para eliminar mensajes y el mensaje debe estar en el canal especificado.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras discord delete \
+  --post-id "${DISCORD_POST_ID}"
+```
+
+**Nota**: la funcionalidad de compartir no es compatible con Discord.
+
+## Publicar en Discord la última URL de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de la publicación consistirá en el título y el enlace
+de la entrada del feed.
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras utils feed-publish \
+  --network discord \
+  --mode last \
+  --feed-url "${FEED_URL}" \
+  --max-count "${MAX_COUNT}" \
+  --post-lookback "${POST_LOOKBACK}"
+```
+
+## Publicar en Discord una URL aleatoria de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de la
+publicación consistirá en el título y el enlace de la entrada del feed.
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+**Formato nuevo** (Agoras 2.0+):
+
+```bash
+agoras utils feed-publish \
+  --network discord \
+  --mode random \
+  --feed-url "${FEED_URL}" \
+  --max-post-age "${MAX_POST_AGE}"
+```
+
+## Programación con Google Sheets
+
+Agoras puede programar mensajes de Discord usando Google Sheets. Esto te
+permite planificar y automatizar el envío de mensajes.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network discord \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "Discord" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras discord authorize` primero antes de usar este comando.
+
+</Callout>
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `status_text`: contenido de texto del mensaje
+- `status_link`: URL a incluir en el mensaje
+- `status_image_url_1` a `status_image_url_4`: URL de imágenes (opcional)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+status_text,status_link,status_image_url_1,status_image_url_2,status_image_url_3,status_image_url_4,date,hour,state
+"This is a test Discord post","https://agoras.dev/en/latest/","https://example.com/image1.jpg","https://example.com/image2.jpg","","","21-11-2022","17","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network discord` para procesar publicaciones de Discord desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)
+
+### Funciones y limitaciones de Discord
+
+**Embeds enriquecidos**:
+
+- Los enlaces generan automáticamente vistas previas enriquecidas con título, descripción e imágenes
+- Se admiten varios embeds para varias imágenes
+- Las subidas de vídeo incluyen un embed personalizado con título y descripción
+
+**Límites de subida de archivos**:
+
+- **Usuarios normales**: tamaño máximo de archivo de 8 MB
+- **Usuarios de Nitro**: tamaño máximo de archivo de 50 MB
+- **Formatos de vídeo admitidos**: MP4, MOV, WebM, AVI
+- **Formatos de imagen admitidos**: JPEG, PNG, JPG
+
+**Permisos de bot necesarios**:
+
+- **Send Messages**: para publicar contenido de texto
+- **Embed Links**: para crear embeds enriquecidos
+- **Attach Files**: para subir vídeos e imágenes
+- **Manage Messages**: para eliminar mensajes (si usas la acción delete)
+
+**Limitaciones**:
+
+- La funcionalidad de compartir/republicar no es compatible
+- El bot debe ser invitado al servidor y tener acceso al canal de destino
+- El contenido de los mensajes sigue las directrices comunitarias y los límites de caracteres de Discord
+- Las URL de archivos deben ser públicamente accesibles para su descarga
+
+### Obtener el ID de tu mensaje
+
+**Desde la salida de Agoras**:
+
+Cuando creas un mensaje de Discord con Agoras, se imprimirá el ID del mensaje
+(en formato JSON) en la consola:
+
+```bash
+$ agoras discord post \
+      --text "This is a test post"
+$ {"id":"NNNNNNNNNNN"}
+```
+
+`NNNNNNNNNNN` es el ID del mensaje.
+
+**Desde el cliente de Discord**:
+
+1. Activa el Modo de desarrollador en Discord (User Settings → Advanced → Developer Mode)
+2. Haz clic derecho en cualquier mensaje
+3. Selecciona "Copy Message ID"
+4. El valor copiado es el ID del mensaje que puedes usar con `--post-id`
+
+### Nombres de servidor y canal
+
+**Nombre del servidor** (`--server-name`):
+
+- Usa el nombre exacto del servidor tal como aparece en Discord
+- Distingue mayúsculas y minúsculas
+- Debe ser un servidor donde tu bot sea miembro
+
+**Nombre del canal** (`--channel-name`):
+
+- Usa el nombre del canal sin el símbolo #
+- Distingue mayúsculas y minúsculas
+- El bot debe tener acceso para leer y enviar mensajes en este canal
+
+Por ejemplo, si ves "#general" en Discord, usa `general` como nombre del canal.

@@ -1,0 +1,97 @@
+---
+title: "Referencia completa de parámetros"
+description: "Consulta las correspondencias de parámetros heredados a actuales para cada plataforma y comando."
+---
+
+<Callout type="info">
+
+En la columna **New (Platform)**, los parámetros de credenciales se refieren
+solo a `agoras <platform> authorize` desde 2.1.0. Los comandos de acción de
+plataforma usan parámetros de contenido; los comandos utils usan las columnas
+con prefijo en **New (Utils)**.
+
+</Callout>
+
+## Parámetros de X (antes Twitter)
+
+| Heredado                    | Nuevo (plataforma)                                                 | Nuevo (utils)                                          |
+| --------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ |
+| `--twitter-consumer-key`    | `--consumer-key`                                                   | (usa `authorize` de plataforma o variables de entorno) |
+| `--twitter-consumer-secret` | `--consumer-secret`                                                | (usa `authorize` de plataforma o variables de entorno) |
+| `--twitter-oauth-token`     | (variable de entorno `TWITTER_OAUTH_TOKEN`; no es una opción CLI)  | (usa `authorize` de plataforma o variables de entorno) |
+| `--twitter-oauth-secret`    | (variable de entorno `TWITTER_OAUTH_SECRET`; no es una opción CLI) | (usa `authorize` de plataforma o variables de entorno) |
+| `--tweet-id`                | `--post-id`                                                        | `--post-id`                                            |
+
+<Callout type="info">
+
+Los comandos utils no aceptan opciones de credenciales; ejecuta
+`agoras x authorize` o define las variables de entorno `TWITTER_*`. Los
+parámetros de credenciales heredados `--twitter-*` solo se aplicaban al comando
+eliminado `agoras publish`.
+
+Desde 2.1.0, `--consumer-key` y `--consumer-secret` en la columna **New
+(Platform)** se aplican solo a `agoras x authorize`, no a los comandos de
+acción. El token y el secreto OAuth se definen mediante las variables de
+entorno `TWITTER_OAUTH_TOKEN` y `TWITTER_OAUTH_SECRET`, no con opciones CLI.
+
+</Callout>
+
+## Parámetros de Facebook
+
+| Heredado                  | Nuevo (plataforma)                                            | Nuevo (utils)                                          |
+| ------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ |
+| `--facebook-access-token` | (eliminado en v2.0 - usa `agoras facebook authorize` primero) | (eliminado en v2.0)                                    |
+| `--facebook-object-id`    | `--object-id`                                                 | (usa `authorize` de plataforma o variables de entorno) |
+| `--facebook-post-id`      | `--post-id`                                                   | `--post-id`                                            |
+| `--facebook-app-id`       | `--app-id`                                                    | (usa `authorize` de plataforma o variables de entorno) |
+
+## Parámetros de Discord
+
+| Heredado                 | Nuevo (plataforma, solo authorize desde 2.1.0) | Nuevo (utils)                                          |
+| ------------------------ | ---------------------------------------------- | ------------------------------------------------------ |
+| `--discord-bot-token`    | `--bot-token`                                  | (usa `authorize` de plataforma o variables de entorno) |
+| `--discord-server-name`  | `--server-name`                                | (usa `authorize` de plataforma o variables de entorno) |
+| `--discord-channel-name` | `--channel-name`                               | (usa `authorize` de plataforma o variables de entorno) |
+
+## Parámetros de Telegram
+
+| Heredado               | Nuevo (plataforma, solo authorize desde 2.1.0) | Nuevo (utils)                                          |
+| ---------------------- | ---------------------------------------------- | ------------------------------------------------------ |
+| `--telegram-bot-token` | `--bot-token`                                  | (usa `authorize` de plataforma o variables de entorno) |
+| `--telegram-chat-id`   | `--chat-id`                                    | (usa `authorize` de plataforma o variables de entorno) |
+
+## Parámetros de WhatsApp
+
+| Heredado                     | Nuevo (plataforma, solo authorize desde 2.1.0) | Nuevo (utils)                                          |
+| ---------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
+| `--whatsapp-access-token`    | `--access-token`                               | (usa `authorize` de plataforma o variables de entorno) |
+| `--whatsapp-phone-number-id` | `--phone-number-id`                            | (usa `authorize` de plataforma o variables de entorno) |
+
+## Parámetros de contenido (todas las plataformas)
+
+| Heredado               | Nuevo       |
+| ---------------------- | ----------- |
+| `--status-text`        | `--text`    |
+| `--status-link`        | `--link`    |
+| `--status-image-url-1` | `--image-1` |
+| `--status-image-url-2` | `--image-2` |
+| `--status-image-url-3` | `--image-3` |
+| `--status-image-url-4` | `--image-4` |
+
+## Parámetros de feed
+
+| Heredado               | Nuevo                      |
+| ---------------------- | -------------------------- |
+| `--feed-url`           | `--feed-url` (sin cambios) |
+| `--feed-max-count`     | `--max-count`              |
+| `--feed-post-lookback` | `--post-lookback`          |
+| `--feed-max-post-age`  | `--max-post-age`           |
+
+## Parámetros de Google Sheets
+
+| Heredado                       | Nuevo                   |
+| ------------------------------ | ----------------------- |
+| `--google-sheets-id`           | `--sheets-id`           |
+| `--google-sheets-name`         | `--sheets-name`         |
+| `--google-sheets-client-email` | `--sheets-client-email` |
+| `--google-sheets-private-key`  | `--sheets-private-key`  |

@@ -1,0 +1,478 @@
+---
+title: "Referencia completa de parámetros"
+description: "Referencia completa de los parámetros de la CLI de Agoras y las variables de entorno."
+---
+
+Esta referencia documenta todos los parámetros disponibles en los comandos de
+la CLI de Agoras.
+
+<Callout type="info">
+
+Para una referencia completa que incluye variables de entorno y parámetros de
+ejecución desatendida, consulta [Referencia de argumentos de plataforma y
+variables de entorno](/es/docs/reference/platform-arguments-envvars/).
+
+</Callout>
+
+## Comandos de plataforma frente a comandos utils
+
+Los **comandos de plataforma** usan nombres simplificados de parámetros de
+contenido (credenciales solo en `authorize` desde 2.1.0):
+
+```bash
+agoras x authorize --consumer-key "$KEY" --consumer-secret "$SECRET"
+agoras x post --text "Hello"
+```
+
+Los **comandos utils** usan solo parámetros de feed y Google Sheets. La
+autenticación de la plataforma proviene de `agoras <platform> authorize` o de
+las variables de entorno (igual que las acciones desde 2.1.0):
+
+```bash
+agoras x authorize --consumer-key "$KEY" --consumer-secret "$SECRET"
+agoras utils feed-publish --network x --mode last --feed-url "https://example.com/feed.xml"
+```
+
+<Callout type="info">
+
+El comando `agoras twitter` está obsoleto. Usa `agoras x` en su lugar. Los
+parámetros de credenciales heredados `--twitter-*`/`--x-*` solo se aplicaban
+al comando eliminado `agoras publish`; los comandos utils no aceptan opciones
+de credenciales.
+
+</Callout>
+
+## Parámetros de autenticación
+
+### X (antes Twitter)
+
+<Callout type="info" title="Cambiado en 2.1">
+
+Las opciones de credenciales de la CLI solo se aceptan en `authorize`. Los
+comandos de acción cargan las credenciales desde el almacenamiento o desde las
+variables de entorno.
+
+</Callout>
+
+**Acción `authorize`** (`agoras x authorize`):
+
+- `--consumer-key` - Clave de consumidor de la API de X (obligatoria)
+- `--consumer-secret` - Secreto de consumidor de la API de X (obligatorio)
+
+**Comandos de acción** (`post`, `video`, `like`, `share`, `delete`, `thread`, `reply`): sin opciones de credenciales; usa parámetros de contenido/acción como `--text`, `--post-id`, `--video-url` o `--content`.
+
+<Callout type="warn" title="Obsoleto en 2.0">
+
+Los parámetros de credenciales heredados `--twitter-*`/`--x-*` en los comandos
+utils se eliminaron. Usa `agoras x authorize` o las variables de entorno
+`TWITTER_*` en su lugar.
+
+</Callout>
+
+<Callout type="info">
+
+El comando `agoras twitter` está obsoleto. Usa `agoras x` en su lugar.
+
+</Callout>
+
+### Facebook
+
+<Callout type="info" title="Cambiado en 2.0">
+
+Facebook ahora usa OAuth 2.0. Se eliminaron los parámetros de token. Ejecuta
+`agoras facebook authorize` primero.
+
+</Callout>
+
+**Comandos de plataforma** (`agoras facebook`):
+
+- `authorize` - Acción de autorización OAuth 2.0 (primer paso obligatorio)
+- `--client-id` - ID de cliente de la aplicación de Facebook (obligatorio para authorize)
+- `--client-secret` - Secreto de cliente de la aplicación de Facebook (obligatorio para authorize)
+- `--app-id` - ID de la aplicación de Facebook (obligatorio para authorize)
+- `--object-id` - ID de la página o perfil de Facebook (obligatorio para authorize; se proporciona en post/video mediante la variable de entorno `FACEBOOK_OBJECT_ID` o las credenciales almacenadas)
+
+<Callout type="info">
+
+Las plataformas OAuth requieren autorización mediante `agoras <platform> authorize` antes de usarse.
+
+</Callout>
+
+### Instagram
+
+<Callout type="info" title="Cambiado en 2.0">
+
+Instagram ahora usa OAuth 2.0. Se eliminaron los parámetros de token. Ejecuta
+`agoras instagram authorize` primero.
+
+</Callout>
+
+**Comandos de plataforma** (`agoras instagram`):
+
+- `authorize` - Acción de autorización OAuth 2.0 (primer paso obligatorio)
+- `--client-id` - ID de cliente de la aplicación de Facebook (obligatorio para authorize; Instagram usa OAuth de Facebook)
+- `--client-secret` - Secreto de cliente de la aplicación de Facebook (obligatorio para authorize)
+- `--object-id` - ID de usuario de Facebook de la cuenta business de Instagram (obligatorio para authorize; se proporciona en post/video mediante la variable de entorno `INSTAGRAM_OBJECT_ID` o las credenciales almacenadas)
+
+<Callout type="info">
+
+Las plataformas OAuth requieren autorización mediante `agoras <platform> authorize` antes de usarse.
+
+</Callout>
+
+### LinkedIn
+
+<Callout type="info" title="Cambiado en 2.0">
+
+LinkedIn ahora usa OAuth 2.0. Se eliminaron los parámetros de token. Ejecuta
+`agoras linkedin authorize` primero.
+
+</Callout>
+
+**Comandos de plataforma** (`agoras linkedin`):
+
+- `authorize` - Acción de autorización OAuth 2.0 (primer paso obligatorio)
+- `--client-id` - ID de cliente de la aplicación de LinkedIn (obligatorio para authorize)
+- `--client-secret` - Secreto de cliente de la aplicación de LinkedIn (obligatorio para authorize)
+- `--object-id` - ID de usuario u organización de LinkedIn (obligatorio para authorize)
+- `--scope` - Ámbitos separados por comas que reemplazan el valor predeterminado `openid,profile,email,w_member_social` en esta ejecución de authorize (añade `w_member_social_feed` en aplicaciones que lo tengan para habilitar acciones de comentarios y respuestas)
+
+<Callout type="info">
+
+Las plataformas OAuth requieren autorización mediante `agoras <platform> authorize` antes de usarse.
+
+</Callout>
+
+### Discord
+
+<Callout type="info" title="Cambiado en 2.1">
+
+Las opciones de credenciales de la CLI solo se aceptan en `authorize`.
+
+</Callout>
+
+**Acción `authorize`**:
+
+- `--bot-token` - Token del bot de Discord (obligatorio)
+- `--server-name` - Nombre del servidor/gremio de Discord (obligatorio)
+- `--channel-name` - Nombre del canal de Discord (obligatorio)
+
+**Comandos de acción**: solo parámetros de contenido (`--text`, `--video-url`, `--post-id`).
+
+### YouTube
+
+<Callout type="info" title="Cambiado en 2.0">
+
+YouTube ahora usa el flujo "authorize first" de OAuth 2.0. Ejecuta
+`agoras youtube authorize` primero.
+
+</Callout>
+
+**Comandos de plataforma** (`agoras youtube`):
+
+- `authorize` - Acción de autorización OAuth 2.0 (primer paso obligatorio)
+- `--client-id` - ID de cliente OAuth de YouTube (Google) (obligatorio para authorize)
+- `--client-secret` - Secreto de cliente OAuth de YouTube (Google) (obligatorio para authorize)
+
+<Callout type="info">
+
+Las plataformas OAuth requieren autorización mediante `agoras <platform> authorize` antes de usarse.
+
+</Callout>
+
+### TikTok
+
+<Callout type="info" title="Cambiado en 2.0">
+
+TikTok ahora usa OAuth 2.0. Se eliminaron los parámetros de token. Ejecuta
+`agoras tiktok authorize` primero.
+
+</Callout>
+
+**Comandos de plataforma** (`agoras tiktok`):
+
+- `authorize` - Acción de autorización OAuth 2.0 (primer paso obligatorio)
+- `--client-key` - Clave de cliente de TikTok (obligatoria para authorize)
+- `--client-secret` - Secreto de cliente de TikTok (obligatorio para authorize)
+- `--username` - Nombre de usuario de TikTok (obligatorio para authorize)
+
+<Callout type="info">
+
+Las plataformas OAuth requieren autorización mediante `agoras <platform> authorize` antes de usarse.
+
+</Callout>
+
+### Threads
+
+<Callout type="info" title="Cambiado en 2.0">
+
+Threads ahora usa OAuth 2.0. Se eliminaron los parámetros de token. Ejecuta
+`agoras threads authorize` primero.
+
+</Callout>
+
+**Comandos de plataforma** (`agoras threads`):
+
+- `authorize` - Acción de autorización OAuth 2.0 (primer paso obligatorio)
+- `--app-id` - ID de la aplicación de Threads (Meta) (obligatorio para authorize)
+- `--app-secret` - Secreto de la aplicación de Threads (Meta) (obligatorio para authorize)
+
+<Callout type="info">
+
+Las plataformas OAuth requieren autorización mediante `agoras <platform> authorize` antes de usarse.
+
+</Callout>
+
+### Telegram
+
+<Callout type="info" title="Cambiado en 2.1">
+
+`--bot-token` y `--chat-id` solo se aceptan en `authorize`. `--parse-mode`
+sigue disponible en `post`, `video` y `reply`.
+
+</Callout>
+
+**Acción `authorize`**:
+
+- `--bot-token` - Token del bot de Telegram obtenido de @BotFather (obligatorio)
+- `--chat-id` - ID del chat de destino (usuario, grupo o canal) (obligatorio)
+
+**Comandos de acción**:
+
+- `--parse-mode` - Modo de análisis del mensaje: `HTML`, `Markdown`, `MarkdownV2` o `None` (predeterminado: HTML; `post`/`video`/`reply`)
+- `--post-id` - ID del mensaje para la acción delete (obligatorio para delete)
+
+### WhatsApp
+
+<Callout type="info" title="Cambiado en 2.1">
+
+`--access-token` y `--phone-number-id` solo se aceptan en `authorize`.
+`--recipient` sigue disponible en los comandos de acción.
+
+</Callout>
+
+**Acción `authorize`**:
+
+- `--access-token` - Token de acceso de la API Graph de Meta (obligatorio)
+- `--phone-number-id` - ID del número de teléfono de WhatsApp Business (obligatorio)
+- `--business-account-id` - ID de la cuenta de WhatsApp Business (opcional)
+
+**Comandos de acción**:
+
+- `--recipient` - Número de teléfono del destinatario en formato E.164 (obligatorio en post/video/template)
+- `--template-name` - Nombre de la plantilla (para la acción template)
+- `--language-code` - Código de idioma de la plantilla (formato ISO 639-1, predeterminado: en, para la acción template)
+- `--template-components` - Componentes de la plantilla como cadena JSON (opcional, para la acción template)
+
+## Parámetros de contenido
+
+Estos parámetros están estandarizados en todas las plataformas.
+
+### Texto y enlaces
+
+- `--text` - Contenido de texto de la publicación (reemplaza a `--status-text`)
+- `--link` - URL que se incluye en la publicación (reemplaza a `--status-link`)
+- `--content` - Ruta a un archivo de contenido YAML versionado (mutuamente excluyente con los parámetros de contenido en línea). Consulta [Archivos de contenido YAML](/es/docs/content-files/).
+
+### Imágenes
+
+- `--image-1` - URL HTTP(s), ruta local o URI `file://` de la primera imagen (reemplaza a `--status-image-url-1`)
+- `--image-2` - URL HTTP(s), ruta local o URI `file://` de la segunda imagen
+- `--image-3` - URL HTTP(s), ruta local o URI `file://` de la tercera imagen
+- `--image-4` - URL HTTP(s), ruta local o URI `file://` de la cuarta imagen
+
+<Callout type="info">
+
+No todas las plataformas admiten 4 imágenes. Consulta la documentación de cada
+plataforma. Las publicaciones de fotos de TikTok, las imágenes fijas de
+Instagram y Threads rechazan rutas locales (esas API obtienen los medios de URL
+públicas). Los **vídeos** de Instagram suben archivos locales mediante rupload
+reanudable. El `embeds[].image_url` de YAML de Discord sigue siendo solo
+HTTP(s); `--image-N` / `images` de YAML se convierten en adjuntos.
+
+</Callout>
+
+### Vídeo
+
+- `--video-url` - URL HTTP(s), ruta local o URI `file://` del vídeo (obligatorio para acciones de vídeo). Las rutas relativas de la CLI se resuelven respecto al directorio de trabajo del proceso; las rutas relativas de YAML se resuelven respecto al directorio del archivo de contenido.
+- `--video-title` - Título o subtítulo del vídeo
+- `--video-description` - Descripción del vídeo (Facebook)
+- `--video-caption` - Subtítulo del vídeo (Instagram)
+- `--video-type` - Tipo de vídeo (Instagram, Facebook)
+
+### Interacción con publicaciones
+
+- `--post-id` - ID de la publicación para acciones like/share/delete (estandarizado en todas las plataformas)
+
+  Reemplaza a los ID específicos de cada plataforma:
+
+  - `--tweet-id` (X, formato heredado)
+  - `--facebook-post-id` (Facebook)
+  - `--instagram-post-id` (Instagram)
+  - `--linkedin-post-id` (LinkedIn)
+
+## Parámetros específicos de plataforma
+
+<a id="youtube-1"></a>
+
+### YouTube
+
+- `--video-id` - ID del vídeo de YouTube (para acciones like/delete)
+- `--title` - Título del vídeo (se asigna a `youtube_title`)
+- `--description` - Descripción del vídeo (se asigna a `youtube_description`)
+- `--category-id` - ID de la categoría de YouTube
+- `--privacy` - Estado de privacidad: `public`, `private` o `unlisted` (predeterminado: `private`)
+- `--keywords` - Palabras clave separadas por comas
+
+<a id="tiktok-1"></a>
+
+### TikTok
+
+- `--title` - Título/subtítulo del vídeo (se asigna a `tiktok_title`)
+- `--description` - Descripción/subtítulo de la publicación (se asigna a `tiktok_description`; máximo 4000 runas UTF-16)
+- `--privacy` - Estado de privacidad (predeterminado: `SELF_ONLY`):
+
+  - `PUBLIC_TO_EVERYONE`
+  - `MUTUAL_FOLLOW_FRIENDS`
+  - `FOLLOWER_OF_CREATOR`
+  - `SELF_ONLY`
+
+<a id="facebook-1"></a>
+
+### Facebook
+
+- `--profile-id` - ID del perfil de Facebook (para la acción share)
+
+## Parámetros de comandos utils
+
+### Autenticación de plataforma (referencia heredada de utils)
+
+<Callout type="info" title="Cambiado en 2.1">
+
+Las opciones de credenciales de plataforma con prefijo (`--x-consumer-key`,
+`--facebook-access-token`, etc.) se eliminaron de los comandos utils. Usa
+`authorize` o variables de entorno; consulta [Referencia de argumentos de
+plataforma y variables de entorno](/es/docs/reference/platform-arguments-envvars/).
+
+</Callout>
+
+Lo siguiente se aplicaba antes de 2.1.0 y siguió siendo válido en el comando
+heredado `agoras publish` hasta 2.x (eliminado en Agoras 3.0):
+
+<a id="x-formerly-twitter-1"></a>
+
+#### X (antes Twitter)
+
+- `--x-consumer-key` - Clave de consumidor de la API de X (publish heredado / utils anteriores a 2.1; comando eliminado en 3.0)
+- `--x-consumer-secret` - Secreto de consumidor de la API de X
+- `--x-oauth-token` - Token OAuth de X
+- `--x-oauth-secret` - Secreto OAuth de X
+
+<Callout type="warn" title="Obsoleto en 2.0">
+
+Los parámetros de credenciales heredados `--twitter-*`/`--x-*` en los comandos
+utils se eliminaron. Usa `agoras x authorize` o las variables de entorno
+`TWITTER_*` en su lugar.
+
+</Callout>
+
+<a id="facebook-2"></a>
+
+#### Facebook
+
+- `--facebook-access-token` - Token de acceso de Facebook
+- `--facebook-object-id` - ID de la página o perfil de Facebook
+- `--facebook-app-id` - ID de la aplicación de Facebook
+
+<a id="instagram-1"></a>
+
+#### Instagram
+
+- `--instagram-access-token` - Token de acceso de Instagram
+- `--instagram-object-id` - ID de la cuenta business de Instagram
+- `--instagram-client-id` - ID de cliente de la aplicación de Facebook (Instagram usa OAuth de Facebook)
+- `--instagram-client-secret` - Secreto de cliente de la aplicación de Facebook
+
+<a id="linkedin-1"></a>
+
+#### LinkedIn
+
+- `--linkedin-client-id` - ID de cliente de la aplicación de LinkedIn
+- `--linkedin-client-secret` - Secreto de cliente de la aplicación de LinkedIn
+- `--linkedin-refresh-token` - Token de actualización de LinkedIn (opcional, puede cargarse desde el almacenamiento)
+
+<a id="discord-1"></a>
+
+#### Discord
+
+- `--discord-bot-token` - Token del bot de Discord
+- `--discord-server-name` - Nombre del servidor/gremio de Discord
+- `--discord-channel-name` - Nombre del canal de Discord
+
+<a id="youtube-2"></a>
+
+#### YouTube
+
+- `--youtube-client-id` - ID de cliente OAuth de YouTube (Google)
+- `--youtube-client-secret` - Secreto de cliente OAuth de YouTube (Google)
+
+<a id="tiktok-2"></a>
+
+#### TikTok
+
+- `--tiktok-client-key` - Clave de cliente de la aplicación de TikTok
+- `--tiktok-client-secret` - Secreto de cliente de la aplicación de TikTok
+- `--tiktok-access-token` - Token de acceso de TikTok
+- `--tiktok-refresh-token` - Token de actualización de TikTok
+- `--tiktok-username` - Nombre de usuario de TikTok
+
+<a id="threads-1"></a>
+
+#### Threads
+
+- `--threads-app-id` - ID de la aplicación de Threads (Meta)
+- `--threads-app-secret` - Secreto de la aplicación de Threads (Meta)
+- `--threads-refresh-token` - Token de actualización de Threads
+
+<a id="telegram-1"></a>
+
+#### Telegram
+
+- `--telegram-bot-token` - Token del bot de Telegram obtenido de @BotFather
+- `--telegram-chat-id` - ID del chat de destino (usuario, grupo o canal)
+
+<a id="whatsapp-1"></a>
+
+#### WhatsApp
+
+- `--whatsapp-access-token` - Token de acceso de la API Graph de Meta
+- `--whatsapp-phone-number-id` - ID del número de teléfono de WhatsApp Business
+- `--whatsapp-business-account-id` - ID de la cuenta de WhatsApp Business
+- `--whatsapp-recipient` - Número de teléfono del destinatario en formato E.164
+
+### Automatización de feeds
+
+- `--network` - Red social de destino (obligatorio)
+- `--mode` - Modo del feed: `last` o `random` (obligatorio)
+- `--feed-url` - URL del feed RSS/Atom (obligatorio)
+- `--max-count` - Número máximo de publicaciones a publicar a la vez
+- `--post-lookback` - Solo entradas de los últimos N segundos
+- `--max-post-age` - Antigüedad máxima de la publicación en días
+
+### Automatización de programaciones
+
+- `--network` - Red de destino (obligatorio desde 2.1.0; una plataforma por ejecución)
+- `--sheets-id` - ID del documento de Google Sheets (obligatorio)
+- `--sheets-name` - Nombre de la hoja dentro del documento (obligatorio)
+- `--sheets-client-email` - Correo de la cuenta de servicio de Google (obligatorio)
+- `--sheets-private-key` - Clave privada de la cuenta de servicio de Google (obligatorio)
+- `--whatsapp-recipient` - Número de teléfono del destinatario de WhatsApp cuando no se indica en la hoja (opcional)
+
+## Parámetros heredados
+
+El comando heredado `agoras publish` usaba los nombres de parámetros originales
+con prefijos de plataforma hasta Agoras 2.x; el comando se eliminó en
+Agoras 3.0.
+
+Consulta [Guía de migración: del formato heredado a la nueva CLI](/es/docs/migration/)
+para ver una correspondencia completa entre parámetros heredados y nuevos.

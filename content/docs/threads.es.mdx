@@ -1,0 +1,273 @@
+---
+title: "Uso de Threads"
+description: "Publica posts, vídeos e hilos de respuestas encadenadas en Threads con OAuth de Meta."
+---
+
+<Callout type="info">
+
+Agoras admite Threads mediante `agoras threads`.
+
+</Callout>
+
+Threads es la plataforma de conversación basada en texto de Meta. Agoras
+ofrece compatibilidad completa con la CLI para publicar, compartir y gestionar
+contenido de Threads.
+
+## Credenciales necesarias
+
+Antes de usar Agoras con Threads, deberás extraer manualmente las siguientes
+credenciales de tu aplicación de Meta en la Consola de desarrolladores de Meta.
+Estas credenciales son necesarias para la autenticación OAuth 2.0.
+
+- **ID de aplicación** (`THREADS_APP_ID`): el ID de tu aplicación de desarrollador de Meta, usado como identificador de cliente OAuth
+- **Secreto de aplicación** (`THREADS_APP_SECRET`): el secreto de tu aplicación de desarrollador de Meta, usado para la autenticación OAuth
+
+Consulta [Credenciales de Threads](/es/docs/credentials/threads/) para ver
+instrucciones detalladas sobre cómo crear una aplicación de Meta, habilitar el
+producto de la API de Threads y obtener estas credenciales.
+
+### Acciones disponibles
+
+La plataforma Threads admite las siguientes acciones:
+
+- `authorize` - Configurar la autenticación OAuth 2.0 (primer paso obligatorio)
+- `post` - Crear publicaciones de texto e imágenes
+- `video` - Subir vídeos
+- `thread` - Publicar un hilo ordenado de respuestas encadenadas desde un archivo de contenido YAML
+- `share` - Compartir/republicar contenido existente
+- `delete` - Eliminar una publicación de Threads
+- `delete-reply` - Eliminar una respuesta de Threads
+- `reply` - Responder a una publicación de Threads
+- `get-post` - Leer una publicación/mensaje por ID
+- `get-reply` - Leer una respuesta/comentario por ID
+- `list-posts` - Listar publicaciones recientes del usuario autenticado
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" de OAuth 2.0
+
+</Callout>
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+cuenta de Threads.
+
+Autoriza a Agoras para acceder a tu cuenta de Threads:
+
+```bash
+agoras threads authorize \
+  --app-id "$THREADS_APP_ID" \
+  --app-secret "$THREADS_APP_SECRET"
+```
+
+Esto hará lo siguiente:
+
+1. Abrir tu navegador en la página de autorización OAuth de Meta
+2. Pedirte que concedas permisos a Agoras
+3. Capturar automáticamente el código de autorización
+4. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar tokens.
+Las credenciales se renuevan automáticamente cuando es necesario.
+
+Para entornos de CI/CD, consulta [Credenciales de Threads](/es/docs/credentials/threads/)
+para ver la configuración de ejecución desatendida.
+
+## Crear una publicación
+
+Publica texto en Threads:
+
+```bash
+agoras threads post \
+  --text "Hello from Agoras on Threads!"
+```
+
+Publica con una imagen:
+
+```bash
+agoras threads post \
+  --text "Check out this image!" \
+  --image-1 "https://example.com/image.jpg"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras threads authorize` primero antes de usar estos comandos.
+
+</Callout>
+
+## Subir un vídeo
+
+Sube un vídeo a Threads:
+
+```bash
+agoras threads video \
+  --video-url "https://example.com/video.mp4" \
+  --video-title "My Threads Video"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras threads authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Publicar un hilo
+
+<Callout type="info" title="Añadido en 2.1" />
+
+`thread` solo funciona con YAML. Cada entrada puede incluir
+texto/enlace/imágenes **o** una URL de vídeo. Las respuestas se encadenan con
+los ID de medios publicados. Los tokens necesitan `threads_manage_replies`
+(vuelve a autorizar si un token anterior no lo incluye). Consulta [Archivos de
+contenido YAML](/es/docs/content-files/).
+
+Ejemplo:
+
+```bash
+agoras threads thread --content thread.yaml
+```
+
+`thread.yaml`:
+
+```yaml
+version: 1
+entries:
+  - text: Opening post
+  - text: Reply with image
+    images:
+      - https://cdn.example.com/a.jpg
+  - text: Closing reply
+    video_url: https://cdn.example.com/clip.mp4
+```
+
+## Compartir una publicación
+
+Comparte/republica una publicación de Threads:
+
+```bash
+agoras threads share \
+  --post-id "threads_post_id"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras threads authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Eliminar una publicación
+
+Elimina una publicación de Threads:
+
+```bash
+agoras threads delete \
+  --post-id "threads_post_id"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras threads authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Publicar en Threads la última URL de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de la publicación consistirá en el título y el enlace
+de la entrada del feed.
+
+<Callout type="info">
+
+Debes ejecutar `agoras threads authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+  --network threads \
+  --mode last \
+  --feed-url "${FEED_URL}" \
+  --max-count "${MAX_COUNT}" \
+  --post-lookback "${POST_LOOKBACK}"
+```
+
+## Publicar en Threads una URL aleatoria de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de la
+publicación consistirá en el título y el enlace de la entrada del feed.
+
+<Callout type="info">
+
+Debes ejecutar `agoras threads authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+  --network threads \
+  --mode random \
+  --feed-url "${FEED_URL}" \
+  --max-post-age "${MAX_POST_AGE}"
+```
+
+## Programación con Google Sheets
+
+Agoras puede programar publicaciones de Threads usando Google Sheets. Esto te
+permite planificar y automatizar la publicación de contenido.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network threads \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "Threads" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras threads authorize` primero antes de usar este comando.
+
+</Callout>
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `status_text`: contenido de texto de la publicación
+- `status_link`: URL a incluir en la publicación
+- `status_image_url_1` a `status_image_url_4`: URL de imágenes (opcional)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+status_text,status_link,status_image_url_1,status_image_url_2,status_image_url_3,status_image_url_4,date,hour,state
+"Hello Threads!","https://example.com","https://img1.jpg","","","","21-11-2024","17","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network threads` para procesar publicaciones de Threads desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)

@@ -1,0 +1,381 @@
+---
+title: "Uso de Facebook"
+description: "Publica posts y vídeos, interactúa con contenido y programa publicaciones en Facebook."
+---
+
+<Callout type="info">
+
+Agoras usa `agoras facebook` para las operaciones en Facebook. Consulta la
+[guía de migración](/es/docs/migration/) para actualizar desde `agoras publish`.
+
+</Callout>
+
+Facebook es una red social que permite compartir texto, imágenes y vídeos con
+tus amigos, familiares y seguidores. Agoras puede publicar posts, dar me gusta,
+compartir y eliminar publicaciones en Facebook mediante un popular [cliente de
+la API Graph de Facebook](https://github.com/sns-sdks/python-facebook).
+
+## Credenciales necesarias
+
+Antes de usar Agoras con Facebook, deberás extraer manualmente las siguientes
+credenciales de tu aplicación de Facebook en la Consola de desarrolladores de
+Meta. Estas credenciales son necesarias para la autenticación OAuth 2.0.
+
+- **ID de cliente** (`FACEBOOK_CLIENT_ID`): el ID de tu aplicación de Facebook, usado como identificador de cliente OAuth
+- **Secreto de cliente** (`FACEBOOK_CLIENT_SECRET`): el secreto de tu aplicación de Facebook, usado para la autenticación OAuth
+- **ID de aplicación** (`FACEBOOK_APP_ID`): el ID de tu aplicación de Facebook (igual que el ID de cliente)
+- **ID de objeto** (`FACEBOOK_OBJECT_ID`): el ID de la página, perfil o grupo de Facebook donde quieres publicar
+
+Consulta [Credenciales de Facebook](/es/docs/credentials/facebook/) para ver
+instrucciones detalladas sobre cómo crear una aplicación de Facebook y obtener
+estas credenciales.
+
+### Acciones disponibles
+
+- `authorize` - Configurar la autenticación OAuth 2.0 (primer paso obligatorio)
+- `post` - Crear publicaciones de texto e imágenes (hasta 4 imágenes)
+- `video` - Subir vídeos
+- `like` - Dar me gusta a publicaciones
+- `share` - Compartir publicaciones en tu perfil
+- `delete` - Eliminar tus propias publicaciones
+- `delete-reply` - Eliminar un comentario que publicaste
+- `reply` - Comentar en una publicación
+- `get-post` - Leer una publicación/mensaje por ID
+- `get-reply` - Leer una respuesta/comentario por ID
+- `list-posts` - Listar publicaciones recientes de una página/perfil (requiere `--object-id`)
+
+## Autorización
+
+<Callout type="info" title="Añadido en 2.0">
+
+Flujo "authorize first" de OAuth 2.0
+
+</Callout>
+
+Antes de realizar cualquier acción, debes autorizar a Agoras para acceder a tu
+cuenta de Facebook:
+
+```bash
+agoras facebook authorize \
+  --client-id "${FACEBOOK_CLIENT_ID}" \
+  --client-secret "${FACEBOOK_CLIENT_SECRET}" \
+  --app-id "${FACEBOOK_APP_ID}" \
+  --object-id "${FACEBOOK_OBJECT_ID}"
+```
+
+Esto hará lo siguiente:
+
+1. Abrir tu navegador en la página de autorización OAuth de Facebook
+2. Pedirte que concedas permisos a Agoras
+3. Capturar automáticamente el código de autorización
+4. Almacenar las credenciales cifradas en `~/.agoras/tokens/`
+
+Después de la autorización, puedes realizar acciones sin proporcionar tokens.
+Las credenciales se renuevan automáticamente cuando es necesario.
+
+Para entornos de CI/CD, consulta [Credenciales de Facebook](/es/docs/credentials/facebook/)
+para ver la configuración de ejecución desatendida.
+
+## Publicar en Facebook
+
+**Formato nuevo**:
+
+```bash
+agoras facebook post \
+  --text "${STATUS_TEXT}" \
+  --link "${STATUS_LINK}" \
+  --image-1 "${IMAGE_URL_1}" \
+  --image-2 "${IMAGE_URL_2}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras facebook authorize` primero antes de usar este comando.
+
+</Callout>
+
+<Callout type="info" title="Cambiado en 2.0">
+
+Parámetros simplificados: `--text` en lugar de `--status-text`, `--image-1` en lugar de `--status-image-url-1`
+
+</Callout>
+
+<Callout type="info">
+
+Si añades un enlace con `--link` y también añades imágenes, las imágenes pueden
+ignorarse según el comportamiento de la API de Facebook.
+
+</Callout>
+
+## Subir un vídeo
+
+**Formato nuevo**:
+
+```bash
+agoras facebook video \
+  --video-url "${VIDEO_URL}" \
+  --video-title "${VIDEO_TITLE}" \
+  --video-description "${VIDEO_DESCRIPTION}"
+```
+
+**Parámetros**:
+
+- `--video-url` (obligatorio): ruta de archivo local o URL pública del vídeo a subir.
+- `--video-title` (opcional): título del vídeo.
+- `--video-description` (opcional): descripción del vídeo.
+- `--video-type` (opcional): tipo de vídeo, uno de `regular`, `reel` o `story`.
+
+<Callout type="info">
+
+Debes ejecutar `agoras facebook authorize` primero antes de usar este comando.
+
+</Callout>
+
+## Dar me gusta a una publicación
+
+Este comando dará "me gusta" a una publicación identificada por `--post-id`
+(lee cómo obtener el ID de una publicación [aquí](/es/docs/facebook/#how-to-get-facebook-post-id)).
+
+<Callout type="info">
+
+Debes ejecutar `agoras facebook authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras facebook like \
+  --post-id "${FACEBOOK_POST_ID}"
+```
+
+## Compartir una publicación
+
+Este comando tomará una publicación identificada por `--post-id` que esté
+publicada actualmente en la cuenta configurada mediante la variable de entorno
+`FACEBOOK_OBJECT_ID` o las credenciales almacenadas (lee cómo obtener el ID de
+una cuenta [aquí](/es/docs/facebook/#how-to-get-facebook-account-id)) y la
+compartirá en un `--profile-id`.
+
+<Callout type="info">
+
+Debes ejecutar `agoras facebook authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras facebook share \
+  --post-id "${FACEBOOK_POST_ID}" \
+  --profile-id "${FACEBOOK_PROFILE_ID}"
+```
+
+## Eliminar una publicación de Facebook
+
+Este comando eliminará una publicación identificada por `--post-id` que esté
+publicada actualmente en la cuenta configurada mediante la variable de entorno
+`FACEBOOK_OBJECT_ID` o las credenciales almacenadas (lee cómo obtener el ID de
+una cuenta [aquí](/es/docs/facebook/#how-to-get-facebook-account-id)).
+
+<Callout type="info">
+
+Debes ejecutar `agoras facebook authorize` primero antes de usar este comando.
+
+</Callout>
+
+**Formato nuevo**:
+
+```bash
+agoras facebook delete \
+  --post-id "${FACEBOOK_POST_ID}"
+```
+
+## Publicar en Facebook la última URL de un feed RSS
+
+Este comando analizará un feed RSS ubicado en `--feed-url` y publicará las
+últimas `--max-count` entradas publicadas en los últimos `--post-lookback`
+segundos. El contenido de la publicación consistirá en el título y el enlace
+de la entrada del feed. La publicación se publicará en la cuenta de Facebook
+configurada mediante la variable de entorno `FACEBOOK_OBJECT_ID` o las
+credenciales almacenadas (lee cómo obtener el ID de una cuenta
+[aquí](/es/docs/facebook/#how-to-get-facebook-account-id)).
+
+<Callout type="info">
+
+Debes ejecutar `agoras facebook authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+      --network "facebook" \
+      --mode "last" \
+      --feed-url "${FEED_URL}" \
+      --max-count "${MAX_COUNT}" \
+      --post-lookback "${POST_LOOKBACK}"
+```
+
+## Publicar en Facebook una URL aleatoria de un feed RSS
+
+Este comando analizará un feed RSS en `--feed-url` y publicará una entrada
+aleatoria que no sea más antigua que `--max-post-age`. El contenido de la
+publicación consistirá en el título y el enlace de la entrada del feed. La
+publicación se publicará en la cuenta de Facebook configurada mediante la
+variable de entorno `FACEBOOK_OBJECT_ID` o las credenciales almacenadas (lee
+cómo obtener el ID de una cuenta
+[aquí](/es/docs/facebook/#how-to-get-facebook-account-id)).
+
+<Callout type="info">
+
+Debes ejecutar `agoras facebook authorize` primero antes de usar este comando.
+
+</Callout>
+
+Lee sobre cómo debe estructurarse el feed RSS en la [sección de feeds
+RSS](/es/docs/rss/). Esto garantiza que el feed se analice correctamente y que
+el contenido de la publicación tenga el formato adecuado.
+
+```bash
+agoras utils feed-publish \
+      --network "facebook" \
+      --mode "random" \
+      --feed-url "${FEED_URL}" \
+      --max-post-age "${MAX_POST_AGE}"
+```
+
+## Programación con Google Sheets
+
+Agoras puede programar publicaciones de Facebook usando Google Sheets. Esto te
+permite planificar y automatizar la publicación de contenido.
+
+### Ejecutar mensajes programados
+
+Procesa los mensajes programados desde una hoja de Google:
+
+```bash
+agoras utils schedule-run \
+  --network facebook \
+  --sheets-id "${GOOGLE_SHEETS_ID}" \
+  --sheets-name "Facebook" \
+  --sheets-client-email "${GOOGLE_SHEETS_CLIENT_EMAIL}" \
+  --sheets-private-key "${GOOGLE_SHEETS_PRIVATE_KEY}"
+```
+
+<Callout type="info">
+
+Debes ejecutar `agoras facebook authorize` primero antes de usar este comando.
+
+</Callout>
+
+### Formato de la hoja
+
+Tu hoja de Google debe tener las siguientes columnas:
+
+- `status_text`: contenido de texto de la publicación
+- `status_link`: URL a incluir en la publicación
+- `status_image_url_1` a `status_image_url_4`: URL de imágenes (opcional)
+- `date`: fecha programada (formato: DD-MM-YYYY)
+- `hour`: hora programada (formato: HH, formato de 24 horas)
+- `state`: estado de la publicación (`pending`, `published`, `error`)
+
+**Fila de ejemplo en la hoja**:
+
+```text
+status_text,status_link,status_image_url_1,status_image_url_2,status_image_url_3,status_image_url_4,date,hour,state
+"This is a test facebook post","https://agoras.dev/en/latest/","https://pbs.twimg.com/media/Ej3d42zXsAEfDCr?format=jpg","https://pbs.twimg.com/media/Ej3d42zXsAEfDCr?format=jpg","","","21-11-2022","17","pending"
+```
+
+### Lógica de programación
+
+- Se procesan las publicaciones con `state="pending"` cuya hora programada ya pasó
+- Las publicaciones se crean en la fecha y hora programadas
+- El estado de la hoja se actualiza a `published` tras publicar correctamente
+- Si la publicación falla, el estado se actualiza a `error`
+- Usa `--network facebook` para procesar publicaciones de Facebook desde la hoja (obligatorio desde 2.1.0; una plataforma por ejecución)
+
+<a id="how-to-get-facebook-account-id"></a>
+
+### Cómo obtener el ID de cuenta de Facebook
+
+Con Agoras puedes usar la red facebook para publicar en páginas, perfiles y
+grupos, pero por simplicidad solo explicaremos cómo obtener el ID de objeto de
+una página.
+
+Para encontrar el ID de tu página, ve a la siguiente URL y sustituye
+`{page_name}` por el nombre bonito de la URL de tu página. Por ejemplo, en
+[https://www.facebook.com/LuisDevelops](https://www.facebook.com/LuisDevelops),
+el `{page_name}` es `LuisDevelops`. Pega la URL en tu navegador y pulsa intro.
+
+```text
+https://developers.facebook.com/tools/explorer/?method=GET&path={page_name}
+```
+
+Luego haz clic en submit y verás una respuesta como esta:
+
+```json
+{
+  "name": "Luis Develops",
+  "id": "ZZZZZZZ"
+}
+```
+
+_ZZZZZZZ_ es el ID de tu página.
+
+![Respuesta del Explorador de la API Graph de Facebook con el ID de la página](/images/credentials/facebook-6.png)
+
+<a id="how-to-get-facebook-post-id"></a>
+
+### Cómo obtener el parámetro --facebook-post-id
+
+## Extraerlo del sitio web de Facebook
+
+El parámetro de ID de publicación es necesario para dar me gusta, compartir y
+eliminar publicaciones. Puedes extraerlo de la URL de la publicación:
+
+```text
+https://www.facebook.com/XXXXX/posts/NNNNNNNNNNN
+```
+
+Si `NNNNNNNNNNN` consta solo de números, ese es el ID de la publicación. Si
+contiene otros caracteres, entonces no es el ID de la publicación y necesitarás
+un paso adicional.
+
+Copia la URL completa de la publicación y pégala en la siguiente URL,
+sustituyendo `{post_url}` por la URL que acabas de copiar. Pega la URL en tu
+navegador y pulsa intro.
+
+```text
+https://www.facebook.com/plugins/post.php?href={post_url}
+```
+
+Verás una página como la de la imagen:
+
+![Búsqueda del ID de publicación de Facebook en el Explorador de la API Graph](/images/credentials/facebook-7.png)
+
+Haz clic en la fecha de la publicación (resaltada en rojo) y serás
+redirigido a una página como esta:
+
+```text
+https://www.facebook.com/XXXXX/posts/NNNNNNNNNNN
+```
+
+Ahora puedes copiar el ID de la publicación (`NNNNNNNNNNN`) desde la URL.
+
+## Usar Agoras
+
+Cuando creas una publicación de facebook con Agoras, se imprimirá el ID de la
+publicación (en formato JSON) en la consola. Puedes copiarlo desde ahí y usarlo
+en otros comandos. Por ejemplo:
+
+```bash
+$ agoras facebook post \
+      --text "This is a test post"
+$ {"id":"NNNNNNNNNNN"}
+```
+
+`NNNNNNNNNNN` es el ID de la publicación.

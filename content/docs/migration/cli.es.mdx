@@ -1,0 +1,155 @@
+---
+title: "Migración de comandos de la CLI"
+description: "Compara los comandos y parámetros heredados de Agoras con la CLI centrada en plataformas."
+---
+
+## ¿Por qué el cambio?
+
+**Problemas con el formato anterior:**
+
+- Verboso: `agoras publish --network twitter --action post` es innecesariamente largo
+- Poco descubrible: cuesta encontrar qué acciones admite una plataforma
+- Responsabilidades mezcladas: la automatización de feeds mezclada con las operaciones directas de plataforma
+- Redundante: el comando `publish` no aporta valor semántico
+
+**Ventajas del nuevo formato:**
+
+- **Comandos más cortos**: `agoras x post` en lugar de `agoras publish --network twitter --action post`
+- **Mejor ayuda**: `agoras x --help` muestra solo las acciones compatibles con X
+- **Estructura más clara**: comandos de plataforma frente a comandos utils
+- **Parámetros simplificados**: `--consumer-key` en lugar de `--twitter-consumer-key`
+- **Autocompletado en pestaña**: mejor compatibilidad con el autocompletado de shell
+
+<Callout type="info">
+
+**Cambio de marca de X**: en Agoras 2.0+, Twitter ha cambiado de marca a X.
+Usa `agoras x` en lugar de `agoras twitter`. El comando `agoras twitter` sigue
+funcionando pero está obsoleto.
+
+</Callout>
+
+## Referencia rápida
+
+### Comandos de plataforma
+
+| Formato heredado                                   | Formato nuevo           |
+| -------------------------------------------------- | ----------------------- |
+| `agoras publish --network twitter --action post`   | `agoras x post`         |
+| `agoras publish --network facebook --action video` | `agoras facebook video` |
+| `agoras publish --network youtube --action video`  | `agoras youtube video`  |
+| `agoras publish --network instagram --action post` | `agoras instagram post` |
+
+### Comandos de automatización
+
+| Formato heredado                                              | Formato nuevo                                                |
+| ------------------------------------------------------------- | ------------------------------------------------------------ |
+| `agoras publish --network twitter --action last-from-feed`    | `agoras utils feed-publish --network x --mode last`          |
+| `agoras publish --network facebook --action random-from-feed` | `agoras utils feed-publish --network facebook --mode random` |
+| `agoras publish --action schedule`                            | `agoras utils schedule-run --network <platform>`             |
+
+## Cambios en los parámetros
+
+### Parámetros de autenticación
+
+En los comandos de plataforma, se eliminan los prefijos de plataforma:
+
+| Plataforma        | Parámetro heredado           | Parámetro nuevo                                                   |
+| ----------------- | ---------------------------- | ----------------------------------------------------------------- |
+| X (antes Twitter) | `--twitter-consumer-key`     | `--consumer-key`                                                  |
+| X (antes Twitter) | `--twitter-oauth-token`      | (variable de entorno `TWITTER_OAUTH_TOKEN`; no es una opción CLI) |
+| Facebook          | `--facebook-access-token`    | (eliminado en v2.0 - usa `agoras facebook authorize` primero)     |
+| Instagram         | `--instagram-object-id`      | `--object-id`                                                     |
+| Discord           | `--discord-bot-token`        | `--bot-token`                                                     |
+| Discord           | `--discord-server-name`      | `--server-name`                                                   |
+| Discord           | `--discord-channel-name`     | `--channel-name`                                                  |
+| Telegram          | `--telegram-bot-token`       | `--bot-token`                                                     |
+| Telegram          | `--telegram-chat-id`         | `--chat-id`                                                       |
+| WhatsApp          | `--whatsapp-access-token`    | `--access-token`                                                  |
+| WhatsApp          | `--whatsapp-phone-number-id` | `--phone-number-id`                                               |
+| YouTube           | `--youtube-client-id`        | `--client-id`                                                     |
+
+<Callout type="info" title="Cambiado en 2.1">
+
+Los parámetros de credenciales de la tabla anterior se aplican solo a
+`agoras <platform> authorize`. Los comandos de acción de plataforma ya no
+aceptan opciones de credenciales o identidad de la CLI.
+
+</Callout>
+
+**Nota**: los comandos utils usan el mismo modelo de autenticación que las
+acciones de plataforma desde 2.1.0. Ejecuta `agoras <platform> authorize` o
+define variables de entorno; las opciones de credenciales de la CLI no se
+aceptan en utils. El comando heredado `agoras publish` aceptaba opciones de
+credenciales con prefijo hasta 2.x y se eliminó en Agoras 3.0.
+
+### Parámetros de contenido
+
+| Parámetro heredado     | Parámetro nuevo                                      |
+| ---------------------- | ---------------------------------------------------- |
+| `--status-text`        | `--text`                                             |
+| `--status-link`        | `--link`                                             |
+| `--status-image-url-1` | `--image-1`                                          |
+| `--status-image-url-2` | `--image-2`                                          |
+| `--tweet-id`           | `--post-id` (estandarizado en todas las plataformas) |
+
+## Patrón Async/Await (v2.0)
+
+Todos los métodos de plataforma ahora usan async/await en lugar de llamadas
+síncronas.
+
+**Antes (v1.x - síncrono):**
+
+```python
+from agoras.core.facebook import Facebook
+
+fb = Facebook(facebook_access_token='...')
+fb.post(status_text='Hello', status_link='https://example.com')
+```
+
+**Después (v2.0 - asíncrono):**
+
+```python
+import asyncio
+from agoras.platforms.facebook import Facebook
+
+async def post_to_facebook():
+    fb = Facebook(facebook_access_token='...')
+    await fb._initialize_client()
+    try:
+        await fb.post(status_text='Hello', status_link='https://example.com')
+    finally:
+        await fb.disconnect()
+
+asyncio.run(post_to_facebook())
+```
+
+**Cambios clave:**
+
+- Todos los métodos de plataforma ahora son `async`
+- Debes usar `await` en todas las operaciones de plataforma
+- Llama siempre a `await fb._initialize_client()` antes de usar la plataforma
+- Llama siempre a `await fb.disconnect()` al terminar (usa `try/finally` para asegurar la limpieza)
+- Usa `asyncio.run()` para ejecutar funciones asíncronas desde código síncrono
+
+**Ejemplo de migración:**
+
+```python
+# Before (v1.x)
+def post_content():
+    fb = Facebook(facebook_access_token='...')
+    fb.post(status_text='Hello', status_link='https://example.com')
+
+# After (v2.0)
+import asyncio
+
+async def post_content():
+    fb = Facebook(facebook_access_token='...')
+    await fb._initialize_client()
+    try:
+        await fb.post(status_text='Hello', status_link='https://example.com')
+    finally:
+        await fb.disconnect()
+
+# Run it
+asyncio.run(post_content())
+```

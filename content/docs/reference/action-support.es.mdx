@@ -1,0 +1,103 @@
+---
+title: "Matriz de compatibilidad de acciones"
+description: "Consulta qué acciones admite cada una de las diez plataformas compatibles."
+---
+
+No todas las plataformas admiten todas las acciones. Esta referencia muestra
+qué acciones están disponibles para cada plataforma.
+
+## Matriz completa de compatibilidad
+
+| Plataforma | post  | video | thread | like  | share | delete | delete-reply | get-post | get-reply | list-posts | template | authorize |
+| ---------- | ----- | ----- | ------ | ----- | ----- | ------ | ------------ | -------- | --------- | ---------- | -------- | --------- |
+| X          | ✓     | ✓     | ✓ [4]  | ✓     | ✓     | ✓      | ✓            | ✓        | ✓         | ✓          | ✗        | ✓         |
+| Facebook   | ✓     | ✓     | ✗      | ✓     | ✓     | ✓      | ✓            | ✓        | ✓         | ✓          | ✗        | ✓         |
+| Instagram  | ✓     | ✓     | ✗      | ✗     | ✗     | ✓      | ✓            | ✓        | ✓         | ✓          | ✗        | ✓         |
+| LinkedIn   | ✓     | ✓     | ✗      | ✓     | ✓     | ✓      | ✓            | ✓        | ✓         | ✓          | ✗        | ✓         |
+| Discord    | ✓     | ✓     | ✓ [4]  | ✗ [1] | ✗     | ✓      | ✓            | ✓        | ✓         | ✓          | ✗        | ✓         |
+| YouTube    | ✗ [2] | ✓     | ✗      | ✓     | ✗     | ✓      | ✓            | ✓        | ✓         | ✓          | ✗        | ✓         |
+| TikTok     | ✓ [3] | ✓     | ✗      | ✗     | ✗     | ✗      | ✗            | ✗ [5]    | ✗ [5]     | ✗ [5]      | ✗        | ✓         |
+| Threads    | ✓     | ✓     | ✓ [4]  | ✗     | ✓     | ✓      | ✓            | ✓        | ✓         | ✓          | ✗        | ✓         |
+| Telegram   | ✓     | ✓     | ✗      | ✗     | ✗     | ✓      | ✓            | ✗ [5]    | ✗ [5]     | ✗ [5]      | ✗        | ✓         |
+| WhatsApp   | ✓     | ✓     | ✗      | ✗     | ✗     | ✗      | ✗            | ✗ [5]    | ✗ [5]     | ✗ [5]      | ✓        | ✓         |
+
+**Notas:**
+
+[1] Discord usa reacciones, no "me gusta" tradicionales. Usa en su lugar el sistema de reacciones nativo de Discord.
+
+[2] YouTube no admite publicaciones solo de texto; usa `video` para subir vídeos.
+
+[3] `post` de TikTok crea publicaciones de presentación de fotos; `video` sube contenido de vídeo.
+
+[4] `thread` solo funciona con YAML mediante `--content`. Consulta [Archivos de contenido YAML](/es/docs/content-files/).
+
+[5] Los subcomandos de la CLI existen por uniformidad, pero el entorno de ejecución lanza "not supported" (TikTok no tiene una API oficial de lectura de publicaciones arbitrarias; la Bot API de Telegram no permite leer mensajes arbitrarios por ID; la Cloud API de WhatsApp no lee mensajes por ID).
+
+[6] Las acciones que mutan estado (`post`, `reply`, `delete`, etc.) imprimen un objeto de estado compacto `{"id": "<id>"}`. Las acciones de lectura `get-post` y `get-reply` imprimen el objeto de contenido normalizado completo de seis claves (`id`, `text`, `media`, `author`, `created_at`, `metadata`) mediante `_output_content`. `list-posts` imprime un array JSON de los mismos objetos normalizados de seis claves mediante `_output_list`. La automatización debe ramificar según el tipo de acción al analizar stdout.
+
+<Callout type="info">
+
+El alias obsoleto `twitter` de la CLI expone las mismas acciones que `x`.
+
+</Callout>
+
+## Categorías de plataformas
+
+### Plataformas con todas las funciones
+
+Estas plataformas admiten el conjunto completo de acciones sociales (post, video, like, share, delete):
+
+- **X**: funciones completas de red social (además de `thread` en YAML)
+- **Facebook**: funciones completas de red social
+- **LinkedIn**: funciones completas de red profesional
+
+### Plataformas centradas en vídeo
+
+- **YouTube**: subida de vídeos, me gusta y eliminaciones
+- **TikTok**: subida de vídeos y publicaciones de presentación de fotos
+
+### Plataformas con acciones limitadas
+
+Estas plataformas tienen limitaciones específicas de su API:
+
+- **Instagram**: publicación, vídeo y eliminación (sin me gusta ni compartir mediante la API)
+- **Discord**: mensajería basada en bot (post, video, thread, delete; sin me gusta tradicionales)
+- **Threads**: publicación, vídeo, hilo, compartir y eliminación (sin me gusta mediante la CLI)
+- **Telegram**: publicación, vídeo y eliminación (plataforma de mensajería)
+- **WhatsApp**: mensajes de publicación, vídeo y plantilla (API Business)
+
+## Compatibilidad con feeds y programaciones
+
+Los comandos de automatización de feeds y programaciones funcionan con las 10
+plataformas:
+
+- `agoras utils feed-publish --network <platform>` — todas las plataformas (`twitter` se acepta como alias obsoleto de `x`)
+- `agoras utils schedule-run --network <platform>` — todas las plataformas (una plataforma por ejecución; obligatorio desde 2.1.0)
+
+Son comandos de orquestación que delegan en las acciones compatibles de cada
+plataforma.
+
+## Comprobar la compatibilidad de una plataforma
+
+Para ver qué acciones admite una plataforma, usa el comando de ayuda:
+
+```bash
+agoras x --help
+agoras youtube --help
+agoras instagram --help
+```
+
+La salida de ayuda solo mostrará las acciones compatibles con la plataforma.
+
+## Validación de acciones
+
+Agoras valida que la acción solicitada sea compatible con la plataforma. Si
+intentas una acción no compatible, la CLI la rechaza con un error de opción no
+válida:
+
+```bash
+$ agoras youtube post
+agoras youtube: error: argument action: invalid choice: 'post' (choose from authorize, video, like, delete, delete-reply, reply, get-post, get-reply, list-posts)
+```
+
+Esto evita llamadas innecesarias a la API y ofrece retroalimentación inmediata.
