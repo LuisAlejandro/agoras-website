@@ -2,6 +2,7 @@
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import Link from "next/link";
+import { logError } from "@/lib/logger";
 
 type Props = { children: ReactNode; fallback?: ReactNode };
 type State = { hasError: boolean };
@@ -19,7 +20,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(error, info.componentStack);
+    logError("client-error-boundary", error, {
+      componentStack: info.componentStack,
+    });
   }
 
   render() {
