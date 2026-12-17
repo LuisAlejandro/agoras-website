@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/*
+ * Light paper, ink, and the Agoras green. These are Fumadocs tokens only;
+ * the marketing page owns the shared palette in globals.css. The docs route
+ * is light-first, so the dark set is unused while the theme switch is off.
+ */
+:root {
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #2d2b2b;
+  --color-fd-muted: #f7f6f3;
+  --color-fd-muted-foreground: #5b5858;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #2d2b2b;
+  --color-fd-card: #f7f6f3;
+  --color-fd-card-foreground: #2d2b2b;
+  --color-fd-border: #e4e1da;
+  --color-fd-primary: #108c55;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #f7f6f3;
+  --color-fd-secondary-foreground: #2d2b2b;
+  --color-fd-accent: rgba(93, 166, 73, 0.16);
+  --color-fd-accent-foreground: #2d2b2b;
+  --color-fd-ring: #5da649;
+  --color-fd-overlay: rgba(45, 43, 43, 0.4);
+}
+
+#nd-page .prose {
+  max-width: 72ch;
+  line-height: 1.75;
+}
+
+#nd-page .prose :is(p, ul, ol) {
+  margin-block: 0 1rem;
+}
+
+#nd-page .prose a {
+  color: var(--color-fd-foreground);
+  text-decoration-color: var(--color-fd-border);
+}
+
+#nd-page .prose a:hover {
+  color: var(--color-fd-primary);
+  text-decoration-color: currentColor;
+}
