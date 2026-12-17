@@ -1,0 +1,26 @@
+services:
+  app:
+    image: agoras-website:dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    # Local `.env` reaches the container. `required: false` keeps a clone
+    # with no `.env` working. Netlify keeps its own environment; this file
+    # is gitignored.
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      # Bind-mount the checkout, dependencies included, so `make dependencies`
+      # installs into this tree.
+      - .:/home/node/app
+      # The npm cache is machine-wide and belongs outside the checkout.
+      - ~/.npm:/home/node/.npm
+    ports:
+      # 3200 on both sides: the container serves the port the scripts name, so
+      # `npm run dev` without Docker and the compose stack agree on the URL.
+      # HOST_PORT overrides the published host port (`HOST_PORT=3300 make serve`).
+      - "${HOST_PORT:-3200}:3200"
