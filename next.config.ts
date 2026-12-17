@@ -5,6 +5,9 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { createMDX } from "fumadocs-mdx/next";
 
+// Relative, not the `@/` alias: this file is loaded before tsconfig paths apply.
+import { LLMS_FULL_TAG } from "./lib/netlify/cache-tags";
+
 /**
  * Both blog flags or neither.
  *
@@ -51,21 +54,49 @@ const nextConfig: NextConfig = {
   // and the final catch-all restores the trailing-slash behavior for normal
   // routes. Static files, `.well-known`, `/api`, and `/monitoring` are exempt.
   skipTrailingSlashRedirect: true,
+  outputFileTracingIncludes: {
+    "/*": ["./content/llms/**/*"],
+  },
   headers() {
-    // Markdown negotiation (Spec 07) varies on `Accept`; the CDN has to know
-    // so a cached HTML response is never served to a `.md` request. Static
-    // asset and security headers live in netlify.toml.
     const varyAccept = [{ key: "Vary", value: "Accept" }];
+    const discoveryLink =
+      '</llms.txt>; rel="describedby"; type="text/plain", </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"';
+    // Discovery links and cache tags have to ride on the response itself. A
+    // `[[headers]]` rule in netlify.toml only reaches static files on this
+    // host, so a tag declared there would be attached to nothing.
     return [
+      {
+        source: "/:path*",
+        headers: [{ key: "Link", value: discoveryLink }],
+      },
       { source: "/", headers: varyAccept },
       { source: "/docs/:path*", headers: varyAccept },
+      // A Spanish page is negotiated the same way: an `Accept: text/markdown`
+      // request gets its twin, and the CDN has to know the response varies on it.
       { source: "/es", headers: varyAccept },
       { source: "/es/:path*", headers: varyAccept },
+      {
+        source: "/llms-full.txt",
+        headers: [{ key: "Netlify-Cache-Tag", value: LLMS_FULL_TAG }],
+      },
+      {
+        source: "/es/llms-full.txt",
+        headers: [{ key: "Netlify-Cache-Tag", value: LLMS_FULL_TAG }],
+      },
     ];
   },
   rewrites() {
-    // Placeholder. Markdown twins and other rewrites are added later.
-    return [];
+    // Markdown twins. The rule sits in `afterFiles`, which Next tries after the
+    // filesystem, so the real `/index.md` route keeps winning and only paths with
+    // no route of their own reach the twin handler.
+    return {
+      afterFiles: [
+        {
+          source: "/:path((?!(?:_next|api|\\.well-known)).*)\\.md",
+          destination: "/markdown-twin/:path",
+        },
+      ],
+    };
   },
   redirects() {
     // Permanent (301) redirects from the old Read the Docs URL space.
