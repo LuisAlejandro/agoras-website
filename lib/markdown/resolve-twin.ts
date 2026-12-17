@@ -1,5 +1,6 @@
 import type { MarkdownTwin } from "@/lib/markdown/types";
 import { isSafePathSegment } from "@/lib/markdown/path-safety";
+import { blogTwin } from "@/lib/markdown/twins/blog";
 import { docsTwin } from "@/lib/markdown/twins/docs";
 import { marketingMarkdown } from "@/lib/markdown/twins/marketing";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n/locale";
@@ -42,6 +43,9 @@ export async function resolveMarkdownTwin(
   }
 
   if (surface === "docs") return docsTwin(rest, locale);
+
+  // The blog is English-only: no locale prefix publishes one.
+  if (surface === "blog" && locale === DEFAULT_LOCALE) return blogTwin(rest);
 
   return null;
 }

@@ -1,0 +1,531 @@
+/* Blog and admin surfaces.
+   Scoped under #blog-page / #admin-page so the reset never leaks into the
+   Tailwind utility layer Fumadocs uses on the docs pages. */
+
+:where(#blog-page, #blog-page *),
+:where(#admin-page, #admin-page *) {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#blog-page,
+#admin-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Post FAQs: the site-wide disclosure list, spaced as the article's last block. */
+.post-faq {
+  margin-top: 72px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.post-faq-title {
+  margin-bottom: 24px;
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.post-faq .faq-list {
+  max-width: none;
+  margin: 0;
+}
+
+#blog-page main,
+#admin-page main {
+  flex: 1 0 auto;
+  padding: 120px 0 96px;
+}
+
+.blog-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* Header ------------------------------------------------------------ */
+
+.blog-head {
+  margin-bottom: 56px;
+}
+
+.blog-title {
+  font-weight: 600;
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.blog-lede {
+  margin-top: 16px;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.blog-back {
+  display: inline-block;
+  margin-bottom: 24px;
+  font-size: 15px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.15s linear;
+}
+
+.blog-back:hover {
+  color: var(--ink);
+}
+
+/* Post list --------------------------------------------------------- */
+
+.post-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.post-item {
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.post-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.post-category {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green-text);
+  text-decoration: none;
+  transition: opacity 0.15s linear;
+}
+
+.post-category:hover {
+  opacity: 0.75;
+}
+
+.post-title {
+  font-weight: 600;
+  font-size: clamp(26px, 3.4vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.post-title a {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.15s linear;
+}
+
+.post-title a:hover {
+  color: var(--green-text);
+}
+
+.post-excerpt {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.post-meta {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.blog-empty {
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+/* Category index ---------------------------------------------------- */
+
+.category-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-2);
+  font-size: 15px;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.15s linear,
+    color 0.15s linear;
+}
+
+.category-chip:hover {
+  border-color: var(--green-dark);
+  color: var(--green-text);
+}
+
+/* Single post ------------------------------------------------------- */
+
+.post-body {
+  margin-top: 40px;
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.post-body > * + * {
+  margin-top: 1.1em;
+}
+
+.post-body h2,
+.post-body h3 {
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-top: 1.8em;
+}
+
+.post-body h2 {
+  font-size: 30px;
+}
+
+.post-body h3 {
+  font-size: 23px;
+}
+
+.post-body a {
+  color: var(--green-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post-body ul,
+.post-body ol {
+  padding-left: 1.3em;
+}
+
+.post-body li + li {
+  margin-top: 0.4em;
+}
+
+.post-body code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.post-body pre {
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  color: var(--code-fg);
+  overflow-x: auto;
+}
+
+.post-body pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.post-body blockquote {
+  padding-left: 18px;
+  border-left: 2px solid var(--green);
+  color: var(--ink-soft);
+}
+
+.post-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.post-body th,
+.post-body td {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+/* Search ------------------------------------------------------------ */
+
+.blog-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.blog-search-input {
+  flex: 1 1 240px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.15s linear;
+}
+
+.blog-search-input:focus {
+  border-color: var(--green-dark);
+}
+
+.blog-search-status {
+  margin-bottom: 28px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.blog-search-error {
+  margin-bottom: 28px;
+  font-size: 15px;
+  color: var(--green-text);
+}
+
+/* Admin ------------------------------------------------------------- */
+
+.admin-bar {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.admin-bar-row {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 20px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-bar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  font-size: 15px;
+}
+
+.admin-bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.15s linear;
+}
+
+.admin-bar-links a:hover {
+  color: var(--ink);
+}
+
+.admin-bar-links a.is-current {
+  color: var(--ink);
+}
+
+.admin-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.admin-post-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 40px;
+}
+
+.admin-post-item {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-post-item:last-child {
+  border-bottom: 0;
+}
+
+.admin-post-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-status {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.admin-status[data-status="published"] {
+  color: var(--green-text);
+}
+
+.admin-post-title {
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.admin-post-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.admin-post-title a:hover {
+  color: var(--green-text);
+}
+
+.admin-post-slug {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.admin-post-meta {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s linear;
+}
+
+.admin-link-button:hover {
+  color: var(--ink);
+}
+
+.admin-link-button.is-danger:hover {
+  color: var(--green-text);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.admin-input,
+.admin-select,
+.admin-textarea {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.15s linear;
+}
+
+.admin-input:focus,
+.admin-select:focus,
+.admin-textarea:focus {
+  border-color: var(--green-dark);
+}
+
+.admin-input.is-mono,
+.admin-textarea {
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-textarea {
+  resize: vertical;
+  min-height: 420px;
+}
+
+.admin-message {
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.admin-message.is-error {
+  color: var(--green-text);
+}
+
+.admin-note {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.admin-note code {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+}

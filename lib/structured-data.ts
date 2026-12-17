@@ -1,8 +1,9 @@
-import type { AgorasRelease } from "@/lib/agoras-release";
-import { FACTS } from "@/lib/i18n/facts";
-import { DEFAULT_LOCALE, homeHref, type Locale } from "@/lib/i18n/locale";
-import { MARKETING, type FaqItem } from "@/lib/i18n/marketing";
-import { canonicalUrl, SOCIAL_IMAGE_PATH } from "@/lib/metadata";
+import type { AgorasRelease } from "./agoras-release.ts";
+import type { PublicPost, PublicPostSummary } from "./blog/types.ts";
+import { FACTS } from "./i18n/facts.ts";
+import { DEFAULT_LOCALE, homeHref, type Locale } from "./i18n/locale.ts";
+import { MARKETING, type FaqItem } from "./i18n/marketing.ts";
+import { canonicalUrl, SOCIAL_IMAGE_PATH } from "./metadata.ts";
 import {
   APP_NAME,
   DISCORD_URL,
@@ -12,11 +13,13 @@ import {
   REPO_URL,
   SITE_DESCRIPTION,
   SITE_URL,
-} from "@/lib/site";
+} from "./site.ts";
 
 const ORGANIZATION_ID = `${SITE_URL}/#Organization`;
 const WEBSITE_ID = `${SITE_URL}/#WebSite`;
 const APP_ID = `${SITE_URL}/#SoftwareApplication`;
+const BLOG_ID = `${SITE_URL}/#Blog`;
+const BLOG_DESCRIPTION = "Release notes and writing from the Agoras project.";
 
 const AUTHOR_NAME = "Luis Alejandro Martínez Faneyth";
 const GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html";
@@ -249,6 +252,87 @@ export function buildCollectionPageSchema(page: {
         }
       : {}),
   };
+}
+
+/**
+ * The blog index as a `Blog` entity, listing the published posts it shows.
+ * Only what a listing entry can state truthfully is carried; the body and the
+ * modified time live on each post node instead.
+ */
+export function buildBlogSchema(posts: PublicPostSummary[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": BLOG_ID,
+    url: `${SITE_URL}/blog`,
+    name: `${APP_NAME} blog`,
+    description: BLOG_DESCRIPTION,
+    inLanguage: "en",
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: { "@id": ORGANIZATION_ID },
+    blogPost: posts.map((post) => ({
+      "@type": "BlogPosting",
+      "@id": `${blogPostUrl(post.slug)}#BlogPosting`,
+      url: blogPostUrl(post.slug),
+      headline: post.title,
+      datePublished: post.createdAt,
+    })),
+  };
+}
+
+/**
+ * One published post as a `BlogPosting`, attributed to the organization rather
+ * than to a person the database does not record.
+ */
+export function buildBlogPostSchema(post: PublicPost) {
+  const url = blogPostUrl(post.slug);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${url}#BlogPosting`,
+    url,
+    headline: post.title,
+    ...(post.excerpt ? { description: post.excerpt } : {}),
+    datePublished: post.createdAt,
+    dateModified: post.updatedAt,
+    author: { "@id": ORGANIZATION_ID },
+    publisher: { "@id": ORGANIZATION_ID },
+    isPartOf: { "@id": BLOG_ID },
+  };
+}
+
+/**
+ * The post's FAQs as a `FAQPage`, or null when there are none to show.
+ *
+ * The page renders the same `post.faqs` list as a visible section, so the
+ * structured data can never claim a question the reader cannot see. A post
+ * without FAQs gets no node at all rather than an empty one.
+ */
+export function buildBlogPostFaqSchema(post: PublicPost) {
+  if (post.faqs.length === 0) {
+    return null;
+  }
+
+  const url = blogPostUrl(post.slug);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${url}#FAQPage`,
+    url,
+    mainEntity: post.faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+    isPartOf: { "@id": `${url}#BlogPosting` },
+  };
+}
+
+/** Trailing slash matches `trailingSlash: true` and the page's canonical. */
+function blogPostUrl(slug: string): string {
+  return `${SITE_URL}/blog/posts/${slug}/`;
 }
 
 /**

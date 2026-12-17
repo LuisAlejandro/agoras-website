@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
+import { FEATURE_BLOG } from "@/lib/features";
+import { logError } from "@/lib/logger";
 import { canonicalUrl } from "@/lib/metadata";
+import { SITE_URL } from "@/lib/site";
 import {
   languageAlternates,
   otherLocale,
@@ -29,7 +32,54 @@ function docsLocale(url: string): Locale {
   return url === "/es/docs" || url.startsWith("/es/docs/") ? "es" : "en";
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+/**
+ * Blog entries, or nothing when the blog is off.
+ *
+ * A database that is unreachable at build time costs the blog its sitemap
+ * entries; it does not fail the build and drop the docs pages that do not
+ * depend on it. Publishing revalidates /sitemap.xml, so entries appear as soon
+ * as the next render succeeds.
+ */
+async function blogEntries(): Promise<MetadataRoute.Sitemap> {
+  if (!FEATURE_BLOG) {
+    return [];
+  }
+
+  try {
+    const { listPublishedPosts } = await import("@/lib/blog");
+    const posts = await listPublishedPosts();
+    const categories = new Set(
+      posts
+        .map((post) => post.category)
+        .filter((category): category is string => Boolean(category))
+    );
+
+    return [
+      {
+        url: `${SITE_URL}/blog/`,
+        lastModified: posts[0] ? new Date(posts[0].updatedAt) : undefined,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      },
+      ...posts.map((post) => ({
+        url: `${SITE_URL}/blog/posts/${post.slug}/`,
+        lastModified: new Date(post.updatedAt),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      })),
+      ...[...categories].map((category) => ({
+        url: `${SITE_URL}/blog/category/${encodeURIComponent(category)}/`,
+        changeFrequency: "monthly" as const,
+        priority: 0.5,
+      })),
+    ];
+  } catch (error) {
+    logError("sitemap-blog-entries", error);
+    return [];
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const homeAlternates = {
     languages: languageAlternates({
       en: canonicalUrl("/"),
@@ -102,5 +152,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
           : {}),
       };
     }),
+    ...(await blogEntries()),
   ];
 }

@@ -263,6 +263,11 @@ check("the language control maps both locales and falls back on docs", () => {
   assert.match(source("components/footer.tsx"), /LanguageSwitch/);
 });
 
+check("the optional blog is English-only", () => {
+  assert.ok(appFiles.some((path) => path.startsWith("(english)/blog/")));
+  assert.ok(!appFiles.some((path) => path.startsWith("es/blog")));
+});
+
 check("the docs publish both languages from one locale-aware source", () => {
   const docs = rootSource("lib/i18n/docs.ts");
   assert.match(
