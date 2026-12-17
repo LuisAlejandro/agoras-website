@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Restore npm cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.npm
           key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json', '**/package-lock.json') }}
@@ -23,7 +23,7 @@ jobs:
             ${{ runner.os }}-npm-
 
       - name: Restore node_modules cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             node_modules
@@ -67,5 +67,7 @@ jobs:
     needs: [build]
     steps:
       - name: Confirm all release checks passed
+        env:
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          echo "Release gate passed for ${{ github.ref_name }}"
+          echo "Release gate passed for ${REF_NAME}"
