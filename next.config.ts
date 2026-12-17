@@ -44,6 +44,13 @@ const nextConfig: NextConfig = {
   // so `next build` output stays in `.next`. That runtime serves route
   // handlers and ISR.
   trailingSlash: true,
+  // Legacy Read the Docs URLs include both slashless and slash-terminated
+  // forms (e.g. `/en/latest` and `/en/latest/`). Next's built-in trailing-slash
+  // redirect runs before custom redirects and would add an extra hop to every
+  // slashless legacy URL, so the redirects below handle both forms directly
+  // and the final catch-all restores the trailing-slash behavior for normal
+  // routes. Static files, `.well-known`, `/api`, and `/monitoring` are exempt.
+  skipTrailingSlashRedirect: true,
   headers() {
     // Placeholder. Headers for rendered routes are added with the features
     // that need them. Static asset and security headers live in netlify.toml.
@@ -54,8 +61,89 @@ const nextConfig: NextConfig = {
     return [];
   },
   redirects() {
-    // Placeholder. Read the Docs 301s are added later.
-    return [];
+    // Permanent (301) redirects from the old Read the Docs URL space.
+    // Every local destination already carries its trailing slash so a legacy
+    // URL never takes an extra redirect hop through trailing-slash redirects.
+    const permanent = (source: string, destination: string) => ({
+      source,
+      destination,
+      statusCode: 301 as const,
+    });
+    const REFERENCE = "https://reference.agoras.dev";
+    const REPO = "https://github.com/LuisAlejandro/agoras/blob/develop";
+
+    return [
+      // Landing, version roots, and RTD index pages.
+      permanent("/en", "/"),
+      permanent("/en/latest", "/"),
+      permanent("/en/stable", "/"),
+      permanent("/en/latest/index.html", "/"),
+      permanent("/en/stable/index.html", "/"),
+      permanent("/index.html", "/"),
+      permanent("/en/:version/index.html", "/"),
+      permanent("/en/:version", "/"),
+
+      // Contents hub.
+      permanent("/en/:version/contents.html", "/docs/"),
+      permanent("/contents.html", "/docs/"),
+
+      // API reference stays on Sphinx under reference.agoras.dev.
+      permanent("/en/:version/api.html", `${REFERENCE}/en/latest/api.html`),
+      permanent("/api.html", `${REFERENCE}/en/latest/api.html`),
+      permanent(
+        "/en/:version/api/:slug.html",
+        `${REFERENCE}/en/latest/api/:slug.html`
+      ),
+      permanent("/api/:slug.html", `${REFERENCE}/en/latest/api/:slug.html`),
+      permanent("/docs/api", `${REFERENCE}/`),
+
+      // Sphinx index pages, history, and project metadata pages.
+      permanent(
+        "/en/:version/genindex.html",
+        `${REFERENCE}/en/latest/genindex.html`
+      ),
+      permanent("/genindex.html", `${REFERENCE}/en/latest/genindex.html`),
+      permanent(
+        "/en/:version/py-modindex.html",
+        `${REFERENCE}/en/latest/py-modindex.html`
+      ),
+      permanent("/py-modindex.html", `${REFERENCE}/en/latest/py-modindex.html`),
+      permanent("/en/:version/history.html", "/changelog/"),
+      permanent("/history.html", "/changelog/"),
+      permanent("/en/:version/contributing.html", `${REPO}/CONTRIBUTING.rst`),
+      permanent("/contributing.html", `${REPO}/CONTRIBUTING.rst`),
+      permanent("/en/:version/authors.html", `${REPO}/AUTHORS.rst`),
+      permanent("/authors.html", `${REPO}/AUTHORS.rst`),
+      permanent("/en/:version/maintainer.html", `${REPO}/MAINTAINER.rst`),
+      permanent("/maintainer.html", `${REPO}/MAINTAINER.rst`),
+      permanent("/en/:version/search.html", "/docs/"),
+      permanent("/search.html", "/docs/"),
+
+      // Migration guide index lives at /docs/migration/.
+      permanent("/en/:version/migration/index.html", "/docs/migration/"),
+      permanent("/en/:version/migration", "/docs/migration/"),
+      permanent("/migration/index.html", "/docs/migration/"),
+      permanent("/migration", "/docs/migration/"),
+
+      // Every versioned doc page: latest, stable, and tagged releases.
+      permanent("/en/:version/:path*.html", "/docs/:path*/"),
+
+      // Unversioned doc pages (e.g. /installation.html). Excludes app routes,
+      // static asset folders, `.well-known`, and never matches `.md` twins.
+      permanent(
+        "/:path((?!_next(?:\\/|$)|api(?:\\/|$)|assets(?:\\/|$)|images(?:\\/|$)|fonts(?:\\/|$)|monitoring(?:\\/|$)|changelog(?:\\/|$)|blog(?:\\/|$)|admin(?:\\/|$)|es(?:\\/|$)|docs(?:\\/|$)|\\.well-known(?:\\/|$)).*)\\.html",
+        "/docs/:path/"
+      ),
+
+      // Trailing-slash normalization for normal routes, matching the
+      // `trailingSlash: true` behavior that `skipTrailingSlashRedirect`
+      // disables. Only slashless, non-file paths outside the excluded prefixes
+      // are matched.
+      permanent(
+        "/:path((?!.*\\/$)(?!.*\\.[^/]*$)(?!_next(?:\\/|$)|api(?:\\/|$)|assets(?:\\/|$)|images(?:\\/|$)|fonts(?:\\/|$)|monitoring(?:\\/|$)|\\.well-known(?:\\/|$)).+)",
+        "/:path/"
+      ),
+    ];
   },
 };
 

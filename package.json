@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "type-check": "next typegen && tsc --noEmit",
     "typegen": "next typegen",
-    "docs:check": "node scripts/check-docs.mjs"
+    "docs:check": "node scripts/check-docs.mjs",
+    "redirects:check": "node scripts/check-redirects.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",
