@@ -8,6 +8,8 @@ export const SITE_DESCRIPTION =
 
 export const REPO_URL = "https://github.com/LuisAlejandro/agoras";
 export const RELEASES_URL = `${REPO_URL}/releases`;
+/** Commit history for releases that were never published on GitHub. */
+export const HISTORY_URL = `${REPO_URL}/blob/develop/HISTORY.rst`;
 export const PYPI_URL = "https://pypi.org/project/agoras/";
 export const ACTIONS_REPO_URL =
   "https://github.com/LuisAlejandro/agoras-actions";
