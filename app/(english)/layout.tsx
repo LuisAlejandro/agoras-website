@@ -3,18 +3,30 @@ import type { ReactNode } from "react";
 import Analytics from "@/app/components/analytics";
 import ConsentGate from "@/app/components/consent";
 import { ErrorBoundary } from "@/app/components/error-boundary";
+import { FACTS } from "@/lib/i18n/facts";
+import { homeHref, languageAlternates } from "@/lib/i18n/locale";
 import { METADATA_BASE, SOCIAL_TWITTER, socialOpenGraph } from "@/lib/metadata";
-import { APP_NAME, SITE_DESCRIPTION } from "@/lib/site";
+import { APP_NAME } from "@/lib/site";
 import "../globals.css";
+
+const LOCALE = "en";
+const COPY = FACTS[LOCALE];
 
 export const metadata: Metadata = {
   metadataBase: METADATA_BASE,
   title: {
-    default: APP_NAME,
+    default: COPY.siteTitle,
     template: `%s — ${APP_NAME}`,
   },
-  description: SITE_DESCRIPTION,
+  description: COPY.siteDescription,
   applicationName: APP_NAME,
+  alternates: {
+    canonical: homeHref(LOCALE),
+    languages: languageAlternates({
+      en: homeHref("en"),
+      es: homeHref("es"),
+    }),
+  },
   icons: {
     icon: [
       {
@@ -26,15 +38,15 @@ export const metadata: Metadata = {
     apple: "/assets/agoras/apple-touch-icon.png",
   },
   openGraph: {
-    title: APP_NAME,
-    description: SITE_DESCRIPTION,
-    url: "/",
+    title: COPY.siteTitle,
+    description: COPY.siteDescription,
+    url: homeHref(LOCALE),
     type: "website",
-    ...socialOpenGraph(),
+    ...socialOpenGraph(LOCALE),
   },
   twitter: {
-    title: APP_NAME,
-    description: SITE_DESCRIPTION,
+    title: COPY.siteTitle,
+    description: COPY.siteDescription,
     ...SOCIAL_TWITTER,
   },
 };
@@ -50,14 +62,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang={LOCALE}>
       <body>
-        <ErrorBoundary>{children}</ErrorBoundary>
+        <ErrorBoundary locale={LOCALE}>{children}</ErrorBoundary>
         {/* Analytics is isolated behind its own boundary: a blocked or hostile
             third-party script must not take the page down with it. It mounts
             only after analytics consent. */}
         <ErrorBoundary fallback={null}>
-          <ConsentGate>
+          <ConsentGate locale={LOCALE}>
             <Analytics />
           </ConsentGate>
         </ErrorBoundary>

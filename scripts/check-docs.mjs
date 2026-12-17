@@ -15,14 +15,21 @@ if (!existsSync(docsRoot)) {
 
 /** Posix paths relative to `content/docs`. */
 const mdxFiles = new Set();
+const translationFiles = new Set();
+const allMdxFiles = new Set();
 const metaFiles = new Set();
 
 function walkDisk(dir, prefix) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) walkDisk(join(dir, entry.name), rel);
-    else if (entry.name.endsWith(".mdx")) mdxFiles.add(rel);
-    else if (entry.name === "meta.json") metaFiles.add(rel);
+    else if (entry.name.endsWith(".es.mdx")) {
+      allMdxFiles.add(rel);
+      translationFiles.add(rel);
+    } else if (entry.name.endsWith(".mdx")) {
+      allMdxFiles.add(rel);
+      mdxFiles.add(rel);
+    } else if (entry.name === "meta.json") metaFiles.add(rel);
   }
 }
 
@@ -39,7 +46,11 @@ function urlFor(file) {
 const urls = new Set([...mdxFiles].map(urlFor));
 
 function normalizeDocsUrl(url) {
-  const path = url.split(/[?#]/)[0];
+  let path = url.split(/[?#]/)[0];
+  // Spanish docs links resolve to their English source page in this check:
+  // every translated page has an English original, and the sidebar itself is
+  // still declared from the English tree.
+  if (path.startsWith("/es/docs/")) path = path.slice(3);
   if (path === "/docs" || path === "/docs/") return "/docs/";
   if (!path.startsWith("/docs/")) return null;
   return path.endsWith("/") ? path : `${path}/`;
@@ -135,7 +146,8 @@ function declareRest(dir, metaRel, skip) {
       includeName(dir, entry.name, metaRel);
       continue;
     }
-    if (!entry.name.endsWith(".mdx")) continue;
+    if (!entry.name.endsWith(".mdx") || entry.name.endsWith(".es.mdx"))
+      continue;
     const name = entry.name.slice(0, -".mdx".length);
     if (name === "index") {
       declared.add(dir ? `${dir}/index.mdx` : "index.mdx");
@@ -335,7 +347,7 @@ const markdownLink =
 const attribute =
   /\b(?<attr>href|src)\s*=\s*(?:"(?<double>[^"]+)"|'(?<single>[^']+)')/g;
 
-for (const file of mdxFiles) {
+for (const file of allMdxFiles) {
   const body = readFileSync(absDocs(file), "utf8");
   const data = frontmatter(body);
   requireField(file, data, "title");
@@ -359,6 +371,6 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   console.log(
-    `${mdxFiles.size} docs pages: frontmatter, sidebar, links, and images resolve`
+    `${allMdxFiles.size} docs pages (${translationFiles.size} translated): frontmatter, sidebar, links, and images resolve`
   );
 }

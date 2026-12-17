@@ -52,9 +52,16 @@ const nextConfig: NextConfig = {
   // routes. Static files, `.well-known`, `/api`, and `/monitoring` are exempt.
   skipTrailingSlashRedirect: true,
   headers() {
-    // Placeholder. Headers for rendered routes are added with the features
-    // that need them. Static asset and security headers live in netlify.toml.
-    return [];
+    // Markdown negotiation (Spec 07) varies on `Accept`; the CDN has to know
+    // so a cached HTML response is never served to a `.md` request. Static
+    // asset and security headers live in netlify.toml.
+    const varyAccept = [{ key: "Vary", value: "Accept" }];
+    return [
+      { source: "/", headers: varyAccept },
+      { source: "/docs/:path*", headers: varyAccept },
+      { source: "/es", headers: varyAccept },
+      { source: "/es/:path*", headers: varyAccept },
+    ];
   },
   rewrites() {
     // Placeholder. Markdown twins and other rewrites are added later.

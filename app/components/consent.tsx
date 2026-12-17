@@ -1,15 +1,10 @@
 "use client";
 
 import { useCallback, useSyncExternalStore, type ReactNode } from "react";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import { UI } from "@/lib/i18n/ui";
 
 const STORAGE_KEY = "agoras.consent";
-
-const COPY = {
-  ariaLabel: "Analytics cookies",
-  text: "Agoras uses analytics cookies to see which pages and docs actually help. No accounts, no ads, nothing sold.",
-  allow: "Allow analytics",
-  deny: "No thanks",
-} as const;
 
 type Choice = "granted" | "denied" | null;
 
@@ -60,8 +55,15 @@ function notify(): void {
 
 const serverChoice = () => null;
 
-export default function ConsentGate({ children }: { children: ReactNode }) {
+export default function ConsentGate({
+  children,
+  locale = DEFAULT_LOCALE,
+}: {
+  children: ReactNode;
+  locale?: Locale;
+}) {
   const choice = useSyncExternalStore(subscribe, readChoice, serverChoice);
+  const copy = UI[locale].consent;
 
   const decide = useCallback((next: "granted" | "denied") => {
     try {
@@ -78,24 +80,24 @@ export default function ConsentGate({ children }: { children: ReactNode }) {
       {ANALYTICS_CONFIGURED && choice === null ? (
         <aside
           className="consent"
-          aria-label={COPY.ariaLabel}
+          aria-label={copy.ariaLabel}
           aria-live="polite"
         >
-          <p className="consent-text">{COPY.text}</p>
+          <p className="consent-text">{copy.text}</p>
           <div className="consent-actions">
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => decide("granted")}
             >
-              {COPY.allow}
+              {copy.allow}
             </button>
             <button
               type="button"
               className="btn btn-ghost"
               onClick={() => decide("denied")}
             >
-              {COPY.deny}
+              {copy.deny}
             </button>
           </div>
         </aside>

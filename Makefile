@@ -26,7 +26,7 @@ help:
 	@echo "  build         - next build inside the container"
 	@echo "  lint          - eslint inside the container"
 	@echo "  format        - prettier inside the container"
-	@echo "  test          - format check, type-check, and docs check inside the container"
+	@echo "  test          - format check, type-check, docs check, and i18n check inside the container"
 	@echo "  console       - bash shell inside the container"
 
 image:
@@ -60,6 +60,7 @@ test: start
 	@$(exec_on_docker) npm run format:check
 	@$(exec_on_docker) npm run type-check
 	@$(exec_on_docker) npm run docs:check
+	@$(exec_on_docker) npm run i18n:check
 
 console: start
 	@$(exec_on_docker) bash

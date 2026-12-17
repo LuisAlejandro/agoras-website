@@ -6,6 +6,11 @@ import { source } from "@/lib/source";
 // so `/api/search?query=` could never answer at runtime; the exported index can.
 export const dynamic = "force-static";
 
-const api = createFromSource(source);
+/**
+ * One index for both languages, filtered by the locale the reader is in.
+ * Without `localeFilter` the browser would receive English and Spanish hits
+ * mixed together, which defeats the point of a translated docs tree.
+ */
+const api = createFromSource(source, { localeFilter: true });
 
 export const GET = api.staticGET;

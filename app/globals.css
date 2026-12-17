@@ -307,6 +307,26 @@ main:focus-visible {
   align-items: center;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lang-switch:hover {
+  border-color: var(--green-dark);
+  color: var(--green-text);
+}
+
 @media (max-width: 960px) {
   .nav-links {
     display: none;
