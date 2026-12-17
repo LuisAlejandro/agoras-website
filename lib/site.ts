@@ -13,6 +13,8 @@ export const ACTIONS_REPO_URL =
   "https://github.com/LuisAlejandro/agoras-actions";
 export const DISCORD_URL = "https://discord.gg/4UCXWhYEhR";
 export const LICENSE = "GPL-3.0-or-later";
+export const LICENSE_URL = `${REPO_URL}/blob/develop/LICENSE`;
+export const CONTRIBUTING_URL = `${REPO_URL}/blob/develop/CONTRIBUTING.rst`;
 
 /**
  * Empty until a single stable download URL is wanted. Until then, send
