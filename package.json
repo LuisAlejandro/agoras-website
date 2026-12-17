@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3200",
+    "prebuild": "node scripts/generate-agent-skills.mjs",
     "build": "next build",
     "start": "next start -p 3200",
     "lint": "eslint",
@@ -14,6 +15,7 @@
     "typegen": "next typegen",
     "docs:check": "node scripts/check-docs.mjs",
     "i18n:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-i18n.mjs",
+    "markdown:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-markdown.mjs",
     "redirects:check": "node scripts/check-redirects.mjs"
   },
   "dependencies": {

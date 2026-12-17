@@ -1,0 +1,32 @@
+{
+  "skills": [
+    {
+      "name": "site-discovery",
+      "type": "text/markdown",
+      "description": "Enumerate Agoras's published surfaces from /llms.txt and the API catalog.",
+      "url": "/.well-known/agent-skills/site-discovery/SKILL.md",
+      "sha256": "411297005b3d382a51d0c51bd72aac1f3da23882b135e72c971b78e8489f83c4"
+    },
+    {
+      "name": "citation",
+      "type": "text/markdown",
+      "description": "Cite Agoras's canonical pages and defer inference rules to /ai.txt.",
+      "url": "/.well-known/agent-skills/citation/SKILL.md",
+      "sha256": "127ef94dfc8827af09a09fe41957cc6898c08b848e243d43f86e14dd4c8c7f89"
+    },
+    {
+      "name": "install-agoras",
+      "type": "text/markdown",
+      "description": "Install the Agoras CLI or one of its layers and verify the command.",
+      "url": "/.well-known/agent-skills/install-agoras/SKILL.md",
+      "sha256": "ff3a8a48dcf9e0373586a4f910c6e9d4a0639d5d8b43732383fc24c4ad7c607e"
+    },
+    {
+      "name": "authorize-credentials",
+      "type": "text/markdown",
+      "description": "Authorize Agoras credentials once per network and store encrypted tokens.",
+      "url": "/.well-known/agent-skills/authorize-credentials/SKILL.md",
+      "sha256": "8e6f39f47a3f28a0e4dc7af24bff3bd61f0bb15031c4f9de0c6de64170764319"
+    }
+  ]
+}
