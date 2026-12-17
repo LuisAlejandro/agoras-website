@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3200",
-    "prebuild": "node scripts/generate-agent-skills.mjs",
+    "predev": "node scripts/generate-mcp-card.mjs",
+    "prebuild": "node scripts/generate-agent-skills.mjs && node scripts/generate-mcp-card.mjs",
     "build": "next build",
     "start": "next start -p 3200",
     "lint": "eslint",
@@ -19,6 +20,7 @@
     "redirects:check": "node scripts/check-redirects.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@next/third-parties": "^16.4.6",
     "@sentry/nextjs": "^11.20.0",
     "fumadocs-core": "^16.19.8",
