@@ -25,7 +25,7 @@ function walkDocs(dir, prefix) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory())
       slugs.push(...walkDocs(join(dir, entry.name), rel));
-    else if (entry.name.endsWith(".mdx")) {
+    else if (entry.name.endsWith(".mdx") && !entry.name.endsWith(".es.mdx")) {
       slugs.push(rel.slice(0, -".mdx".length));
     }
   }
