@@ -57,6 +57,16 @@ function englishSurfaces(): DiscoverySurface[] {
       type: "application/json",
     },
     {
+      href: `${SITE_URL}/api/mcp`,
+      title: `${APP_NAME} MCP endpoint (read-only)`,
+      type: "application/json",
+    },
+    {
+      href: `${SITE_URL}/.well-known/mcp/server-card.json`,
+      title: `${APP_NAME} MCP server card`,
+      type: "application/json",
+    },
+    {
       href: `${REFERENCE_URL}/`,
       title: `${APP_NAME} Python API reference`,
       type: "text/html",
@@ -114,8 +124,8 @@ function englishSurfaces(): DiscoverySurface[] {
  * A caller that asks for Spanish gets the Spanish documents and Spanish docs
  * twins only: the catalog is how an agent picks a starting URL, so a mixed set
  * would send it into the wrong language. The shared infrastructure entries —
- * sitemap, robots, search index, API reference — are language-neutral and
- * appear in both.
+ * sitemap, robots, search index, MCP endpoint, API reference — are
+ * language-neutral and appear in both.
  */
 export function discoverySurfaces(
   locale: Locale = DEFAULT_LOCALE
@@ -168,6 +178,16 @@ export function discoverySurfaces(
     {
       href: `${SITE_URL}/api/search`,
       title: "Documentation search index",
+      type: "application/json",
+    },
+    {
+      href: `${SITE_URL}/api/mcp`,
+      title: `${APP_NAME} MCP endpoint (read-only)`,
+      type: "application/json",
+    },
+    {
+      href: `${SITE_URL}/.well-known/mcp/server-card.json`,
+      title: `${APP_NAME} MCP server card`,
       type: "application/json",
     },
     {
