@@ -13,6 +13,7 @@
     "type-check": "next typegen && tsc --noEmit",
     "typegen": "next typegen",
     "docs:check": "node scripts/check-docs.mjs",
+    "i18n:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-i18n.mjs",
     "redirects:check": "node scripts/check-redirects.mjs"
   },
   "dependencies": {

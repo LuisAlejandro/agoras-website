@@ -1,0 +1,56 @@
+---
+title: "Documentación"
+description: "Instala Agoras, conecta tus redes sociales y automatiza la publicación en diez plataformas."
+---
+
+Agoras es una utilidad de Python que ayuda a publicar y eliminar publicaciones
+en las redes sociales más populares: X (antes Twitter), Facebook, Instagram,
+LinkedIn, Discord, YouTube, TikTok, Threads, Telegram y WhatsApp.
+
+Este sitio documenta la aplicación. El [repositorio de GitHub
+Actions](https://github.com/LuisAlejandro/agoras-actions) permite incorporar
+Agoras a tus flujos de trabajo.
+
+## Primeros pasos
+
+Agoras se instala con un solo comando:
+
+```bash
+pip install agoras
+```
+
+La guía completa de instalación, los comandos por plataforma y la
+automatización están disponibles en [la documentación](/docs/) por ahora en
+inglés. Vuelve a la [página de inicio](/es/).
+
+## Arquitectura
+
+Agoras usa una estructura modular de cinco paquetes. Instala solo los
+componentes que necesites o `pip install agoras` para la CLI completa.
+
+```text
+agoras (CLI)
+└── agoras-platforms
+    └── agoras-core
+        ├── agoras-media
+        └── agoras-common
+```
+
+- **Paquetes modulares**: `agoras-common`, `agoras-media`, `agoras-core`,
+  `agoras-platforms`, `agoras`
+- **10 plataformas**: X, Facebook, Instagram, LinkedIn, Discord, YouTube, TikTok,
+  Threads, Telegram, WhatsApp
+- **Servidor de callback OAuth**: autenticación más sencilla desde el navegador
+  en las redes compatibles
+- **CLI centrada en plataformas**: `agoras x post` en lugar de
+  `agoras publish --network x --action post`
+
+¿Vienes de Agoras 1.x? Consulta la [guía de migración](/docs/migration/).
+
+## Enlaces útiles
+
+- [Registro de cambios](/es/changelog/) — notas de versión publicadas en GitHub
+- [Referencia de la API](https://reference.agoras.dev/) — la API interna de
+  Python sigue en Sphinx
+- [GitHub](https://github.com/LuisAlejandro/agoras) — código fuente e
+  incidencias

@@ -1,13 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
+import { LOCALES } from "@/lib/i18n/locale";
+import { UI } from "@/lib/i18n/ui";
 import { logError } from "@/lib/logger";
 import "./globals.css";
 
 /**
- * Root error boundary. It replaces the root layout, so it has to supply the
- * whole document and, because the root layout's stylesheet is not rendered
- * either, it imports the global styles itself.
+ * Root error boundary. It replaces the root layout of whichever locale failed,
+ * so it has to supply the whole document and, because the root layout's
+ * stylesheet is not rendered either, it imports the global styles itself.
+ *
+ * It cannot know which locale was active. Both languages are printed instead,
+ * each tagged with its own `lang`, so neither reader gets the wrong one at the
+ * worst moment.
  */
 export default function GlobalError({
   error,
@@ -24,32 +30,39 @@ export default function GlobalError({
     <html lang="en">
       <body>
         <main className="status-page wrap">
-          <p className="status-kicker">Something broke</p>
-          <h1>Something went wrong</h1>
-          <p>
-            The error was reported. Trying again often works; if it keeps
-            failing, open an issue and include the reference below.
-          </p>
-          {error.digest ? (
-            <p className="status-ref">
-              Reference: <code>{error.digest}</code>
-            </p>
-          ) : null}
-          <div className="status-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => retry()}
-            >
-              Try again
-            </button>
-            {/* A hard navigation on purpose: this boundary replaces the root
-                layout, so the router may be the broken part. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a className="btn btn-ghost" href="/">
-              Back to the homepage
-            </a>
-          </div>
+          {LOCALES.map((locale) => {
+            const copy = UI[locale].status.globalError;
+            return (
+              <div key={locale} lang={locale}>
+                <p className="status-kicker">{copy.eyebrow}</p>
+                <h1>{copy.heading}</h1>
+                <p>{copy.body}</p>
+                {error.digest ? (
+                  <p className="status-ref">
+                    {copy.reference}
+                    <code>{error.digest}</code>
+                  </p>
+                ) : null}
+                <div className="status-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => retry()}
+                  >
+                    {copy.retry}
+                  </button>
+                  {/* A hard navigation on purpose: this boundary replaces the
+                      root layout, so the router may be the broken part. */}
+                  <a
+                    className="btn btn-ghost"
+                    href={locale === "es" ? "/es/" : "/"}
+                  >
+                    {copy.home}
+                  </a>
+                </div>
+              </div>
+            );
+          })}
         </main>
       </body>
     </html>

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import { REPO_URL } from "@/lib/site";
 
 /**
@@ -28,12 +29,25 @@ const RELEASES_PATH = releasesPath();
 const LATEST_RELEASE_URL = `https://api.github.com${RELEASES_PATH}/latest`;
 const RELEASE_LIST_URL = `https://api.github.com${RELEASES_PATH}?per_page=100`;
 
-const RELEASE_DATE = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const RELEASE_DATE_LOCALES: Record<Locale, string> = {
+  en: "en-US",
+  es: "es-ES",
+};
+
+const RELEASE_DATES: Record<Locale, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat(RELEASE_DATE_LOCALES.en, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }),
+  es: new Intl.DateTimeFormat(RELEASE_DATE_LOCALES.es, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }),
+};
 
 function releasesPath(): string {
   const fallback = "/repos/LuisAlejandro/agoras/releases";
@@ -184,10 +198,13 @@ function nextReleasesUrl(header: string | null): string | null {
   return null;
 }
 
-export function formatReleaseDate(iso: string): string {
+export function formatReleaseDate(
+  iso: string,
+  locale: Locale = DEFAULT_LOCALE
+): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return RELEASE_DATE.format(date);
+  return RELEASE_DATES[locale].format(date);
 }
 
 /** ISO timestamp for a `<time dateTime>`, or "" when `iso` is not a date. */

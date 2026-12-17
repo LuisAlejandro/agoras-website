@@ -1,5 +1,7 @@
 /** Site-wide social metadata, declared once and shared by every page. */
 import type { Metadata } from "next";
+import { FACTS } from "@/lib/i18n/facts";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
@@ -15,8 +17,10 @@ const SOCIAL_IMAGE = {
   height: 630,
 } as const;
 
-const SOCIAL_IMAGE_ALT =
-  "Agoras, one command-line tool for ten social networks";
+const SOCIAL_IMAGE_LOCALES: Record<Locale, string> = {
+  en: "en_US",
+  es: "es_ES",
+};
 
 /** The URL relative metadata URLs resolve against. */
 export const METADATA_BASE = new URL(SITE_URL);
@@ -26,11 +30,12 @@ export const METADATA_BASE = new URL(SITE_URL);
  * that returns its own `openGraph` drops these inherited fields. Spread them
  * back in and override only title, description, url and type.
  */
-export function socialOpenGraph() {
+export function socialOpenGraph(locale: Locale = DEFAULT_LOCALE) {
   return {
     siteName: APP_NAME,
-    images: [{ ...SOCIAL_IMAGE, alt: SOCIAL_IMAGE_ALT }],
-  } satisfies Pick<OpenGraph, "siteName" | "images">;
+    locale: SOCIAL_IMAGE_LOCALES[locale],
+    images: [{ ...SOCIAL_IMAGE, alt: FACTS[locale].socialImageAlt }],
+  } satisfies Pick<OpenGraph, "siteName" | "locale" | "images">;
 }
 
 /** The same replacement applies to `twitter`; its card needs the image. */

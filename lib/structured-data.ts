@@ -1,5 +1,7 @@
 import type { AgorasRelease } from "@/lib/agoras-release";
-import { FAQ_ITEMS, type FaqItem } from "@/lib/faq";
+import { FACTS } from "@/lib/i18n/facts";
+import { DEFAULT_LOCALE, homeHref, type Locale } from "@/lib/i18n/locale";
+import { MARKETING, type FaqItem } from "@/lib/i18n/marketing";
 import { canonicalUrl, SOCIAL_IMAGE_PATH } from "@/lib/metadata";
 import {
   APP_NAME,
@@ -15,7 +17,6 @@ import {
 const ORGANIZATION_ID = `${SITE_URL}/#Organization`;
 const WEBSITE_ID = `${SITE_URL}/#WebSite`;
 const APP_ID = `${SITE_URL}/#SoftwareApplication`;
-const FAQ_ID = `${SITE_URL}/#FAQPage`;
 
 const AUTHOR_NAME = "Luis Alejandro Martínez Faneyth";
 const GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html";
@@ -30,13 +31,16 @@ export type SchemaListItem = {
   url: string;
 };
 
-function organization() {
+function organization(locale: Locale) {
   return {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: APP_NAME,
     url: `${SITE_URL}/`,
-    description: SITE_DESCRIPTION,
+    description:
+      locale === DEFAULT_LOCALE
+        ? SITE_DESCRIPTION
+        : FACTS[locale].siteDescription,
     logo: {
       "@type": "ImageObject",
       "@id": `${SITE_URL}/#logo`,
@@ -52,27 +56,27 @@ function organization() {
   };
 }
 
-function website() {
+function website(locale: Locale) {
   return {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
-    url: `${SITE_URL}/`,
+    url: `${SITE_URL}${homeHref(locale)}`,
     name: APP_NAME,
-    description: SITE_DESCRIPTION,
-    inLanguage: "en",
+    description: FACTS[locale].siteDescription,
+    inLanguage: locale,
     publisher: { "@id": ORGANIZATION_ID },
   };
 }
 
-function softwareApplication(release: AgorasRelease | null) {
+function softwareApplication(release: AgorasRelease | null, locale: Locale) {
   const downloadUrl = DOWNLOAD_URL || RELEASES_URL;
 
   return {
     "@type": "SoftwareApplication",
     "@id": APP_ID,
     name: APP_NAME,
-    url: `${SITE_URL}/`,
-    description: SITE_DESCRIPTION,
+    url: `${SITE_URL}${homeHref(locale)}`,
+    description: FACTS[locale].siteDescription,
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Cross-platform (Linux, macOS, Windows)",
     // Omitted when the release lookup failed, so no version is claimed.
@@ -86,7 +90,7 @@ function softwareApplication(release: AgorasRelease | null) {
     offers: {
       "@type": "Offer",
       price: "0",
-      priceCurrency: "USD",
+      currency: "USD",
       url: downloadUrl,
     },
     image: {
@@ -98,14 +102,16 @@ function softwareApplication(release: AgorasRelease | null) {
   };
 }
 
-function faqPage(items: readonly FaqItem[]) {
+function faqPage(items: readonly FaqItem[], locale: Locale) {
   if (items.length === 0) return null;
+
+  const url = `${SITE_URL}${homeHref(locale)}`;
 
   return {
     "@type": "FAQPage",
-    "@id": FAQ_ID,
-    url: `${SITE_URL}/`,
-    inLanguage: "en",
+    "@id": `${url}#FAQPage`,
+    url,
+    inLanguage: locale,
     isPartOf: { "@id": WEBSITE_ID },
     mainEntity: items.map((item) => ({
       "@type": "Question",
@@ -116,18 +122,22 @@ function faqPage(items: readonly FaqItem[]) {
 }
 
 /**
- * Site-wide entity graph for the homepage. One `<script>` carries every node,
- * including the FAQPage built from the same `FAQ_ITEMS` the page renders.
+ * Site-wide entity graph for one homepage, in its own language. One `<script>`
+ * carries every node, including the FAQPage built from the same items the page
+ * renders.
  */
-export function buildSiteGraph(release: AgorasRelease | null = null) {
-  const faq = faqPage(FAQ_ITEMS);
+export function buildSiteGraph(
+  release: AgorasRelease | null = null,
+  locale: Locale = DEFAULT_LOCALE
+) {
+  const faq = faqPage(MARKETING[locale].faq.items, locale);
 
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organization(),
-      website(),
-      softwareApplication(release),
+      organization(locale),
+      website(locale),
+      softwareApplication(release, locale),
       ...(faq ? [faq] : []),
     ],
   };
@@ -143,6 +153,7 @@ export function buildWebPageSchema(page: {
   url: string;
   name: string;
   description?: string;
+  locale?: Locale;
 }) {
   const url = canonicalUrl(page.url);
 
@@ -152,7 +163,7 @@ export function buildWebPageSchema(page: {
     url,
     name: page.name,
     ...(page.description ? { description: page.description } : {}),
-    inLanguage: "en",
+    inLanguage: page.locale ?? DEFAULT_LOCALE,
     isPartOf: { "@id": WEBSITE_ID },
   };
 }
@@ -182,6 +193,7 @@ export function buildDocsPageSchema(page: {
   name: string;
   description?: string;
   breadcrumbs: readonly BreadcrumbItem[];
+  locale?: Locale;
 }) {
   const breadcrumb = buildBreadcrumbList(page.breadcrumbs);
 
@@ -192,6 +204,7 @@ export function buildDocsPageSchema(page: {
         url: page.url,
         name: page.name,
         description: page.description,
+        locale: page.locale,
       }),
       ...(breadcrumb ? [breadcrumb] : []),
     ],
@@ -207,6 +220,7 @@ export function buildCollectionPageSchema(page: {
   name: string;
   description?: string;
   items?: readonly SchemaListItem[];
+  locale?: Locale;
 }) {
   const url = canonicalUrl(page.url);
   const items = page.items ?? [];
@@ -218,7 +232,7 @@ export function buildCollectionPageSchema(page: {
     url,
     name: page.name,
     ...(page.description ? { description: page.description } : {}),
-    inLanguage: "en",
+    inLanguage: page.locale ?? DEFAULT_LOCALE,
     isPartOf: { "@id": WEBSITE_ID },
     publisher: { "@id": ORGANIZATION_ID },
     ...(items.length > 0

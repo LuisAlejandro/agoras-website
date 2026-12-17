@@ -1,10 +1,16 @@
-import type { FaqItem } from "@/lib/faq";
+import type { FaqItem } from "@/lib/i18n/marketing";
 
-export default function Faq({ items }: { items: readonly FaqItem[] }) {
+export default function Faq({
+  items,
+  heading,
+}: {
+  items: readonly FaqItem[];
+  heading: string;
+}) {
   return (
     <section className="section" id="faq" aria-labelledby="faq-heading">
       <div className="wrap">
-        <h2 id="faq-heading">Frequently asked questions</h2>
+        <h2 id="faq-heading">{heading}</h2>
         <div className="faq-list">
           {items.map((item) => (
             <details className="faq-item" key={item.question}>

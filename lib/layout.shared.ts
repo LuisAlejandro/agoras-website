@@ -1,19 +1,23 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { APP_NAME, REPO_URL } from "@/lib/site";
+import { DEFAULT_LOCALE, homeHref, type Locale } from "@/lib/i18n/locale";
+import { UI } from "@/lib/i18n/ui";
+import { REPO_URL } from "@/lib/site";
 
 /**
- * Chrome for the English docs tree.
+ * Chrome for one docs tree, in its own language.
  *
- * The shared marketing header replaces the Fumadocs nav title later. Until
- * then the docs layout carries its own title back to `/docs/`.
+ * The marketing header stays on the landing page and changelog; docs pages
+ * carry the localized docs title and home link through Fumadocs' own layout.
  */
-export function baseOptions(): BaseLayoutProps {
+export function baseOptions(locale: Locale = DEFAULT_LOCALE): BaseLayoutProps {
+  const copy = UI[locale].docs;
+
   return {
     nav: {
-      title: APP_NAME,
-      url: "/docs/",
+      title: copy.title,
+      url: `${homeHref(locale)}docs/`,
     },
-    links: [{ text: "Home", url: "/" }],
+    links: [{ text: copy.home, url: homeHref(locale) }],
     githubUrl: REPO_URL,
     themeSwitch: { enabled: false },
   };

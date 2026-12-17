@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import { MARKETING } from "@/lib/i18n/marketing";
 
 const COMMAND = "pip install agoras";
 
-export default function InstallBlocks() {
+export default function InstallBlocks({
+  locale = DEFAULT_LOCALE,
+}: {
+  locale?: Locale;
+}) {
+  const strings = MARKETING[locale].install;
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -20,14 +27,12 @@ export default function InstallBlocks() {
       await navigator.clipboard.writeText(COMMAND);
     } catch {
       setCopied(false);
-      setNotice(
-        "Clipboard unavailable. Select the command and copy it manually."
-      );
+      setNotice(strings.clipboardUnavailable);
       return;
     }
 
     setCopied(true);
-    setNotice(`Copied ${COMMAND} to the clipboard.`);
+    setNotice(strings.copiedNotice(COMMAND));
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       setCopied(false);
@@ -49,7 +54,7 @@ export default function InstallBlocks() {
             void copy();
           }}
         >
-          {copied ? "Copied" : "Copy"}
+          {copied ? strings.copied : strings.copy}
         </button>
       </div>
       <p className="sr-only" aria-live="polite">
