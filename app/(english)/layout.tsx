@@ -3,14 +3,15 @@ import type { ReactNode } from "react";
 import Analytics from "@/app/components/analytics";
 import ConsentGate from "@/app/components/consent";
 import { ErrorBoundary } from "@/app/components/error-boundary";
-import { APP_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import { METADATA_BASE, SOCIAL_TWITTER, socialOpenGraph } from "@/lib/metadata";
+import { APP_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: METADATA_BASE,
   title: {
     default: APP_NAME,
-    template: `%s · ${APP_NAME}`,
+    template: `%s — ${APP_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: APP_NAME,
@@ -25,20 +26,16 @@ export const metadata: Metadata = {
     apple: "/assets/agoras/apple-touch-icon.png",
   },
   openGraph: {
-    siteName: APP_NAME,
+    title: APP_NAME,
+    description: SITE_DESCRIPTION,
+    url: "/",
     type: "website",
-    images: [
-      {
-        url: "/assets/agoras/og-card.png",
-        width: 1200,
-        height: 630,
-        alt: "Agoras, one command-line tool for ten social networks",
-      },
-    ],
+    ...socialOpenGraph(),
   },
   twitter: {
-    card: "summary_large_image",
-    images: ["/assets/agoras/og-card.png"],
+    title: APP_NAME,
+    description: SITE_DESCRIPTION,
+    ...SOCIAL_TWITTER,
   },
 };
 

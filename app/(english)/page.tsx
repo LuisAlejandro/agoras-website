@@ -5,9 +5,12 @@ import Faq from "@/app/components/faq";
 import Footer from "@/app/components/footer";
 import Header from "@/app/components/header";
 import InstallBlocks from "@/app/components/install-blocks";
+import { JsonLdScript } from "@/app/components/json-ld-script";
 import { getLatestRelease } from "@/lib/agoras-release";
 import { FAQ_ITEMS } from "@/lib/faq";
-import { ACTIONS_REPO_URL, APP_NAME, PLATFORMS } from "@/lib/site";
+import { canonicalPath, SOCIAL_TWITTER, socialOpenGraph } from "@/lib/metadata";
+import { ACTIONS_REPO_URL, PLATFORMS } from "@/lib/site";
+import { buildSiteGraph } from "@/lib/structured-data";
 
 /** Twelve hours, the same interval as the GitHub release lookup. */
 export const revalidate = 43200;
@@ -23,27 +26,18 @@ const OG_DESCRIPTION =
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
   description: HOME_DESCRIPTION,
-  alternates: { canonical: "/" },
+  alternates: { canonical: canonicalPath("/") },
   openGraph: {
+    ...socialOpenGraph(),
     title: OG_TITLE,
     description: OG_DESCRIPTION,
-    url: "/",
-    siteName: APP_NAME,
+    url: canonicalPath("/"),
     type: "website",
-    images: [
-      {
-        url: "/assets/agoras/og-card.png",
-        width: 1200,
-        height: 630,
-        alt: "Agoras, one command-line tool for ten social networks",
-      },
-    ],
   },
   twitter: {
-    card: "summary_large_image",
+    ...SOCIAL_TWITTER,
     title: OG_TITLE,
     description: OG_DESCRIPTION,
-    images: ["/assets/agoras/og-card.png"],
   },
 };
 
@@ -108,6 +102,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLdScript data={buildSiteGraph(latest)} />
       <a className="skip-link" href="#content">
         Skip to content
       </a>

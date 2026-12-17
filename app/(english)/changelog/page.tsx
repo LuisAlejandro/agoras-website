@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Footer from "@/app/components/footer";
 import Header from "@/app/components/header";
+import { JsonLdScript } from "@/app/components/json-ld-script";
 import {
   formatReleaseDate,
   getReleases,
@@ -9,8 +10,10 @@ import {
   releaseDateTime,
   type AgorasRelease,
 } from "@/lib/agoras-release";
+import { canonicalPath, SOCIAL_TWITTER, socialOpenGraph } from "@/lib/metadata";
 import { renderReleaseMarkdown } from "@/lib/render-release-markdown";
-import { HISTORY_URL, RELEASES_URL } from "@/lib/site";
+import { APP_NAME, HISTORY_URL, RELEASES_URL } from "@/lib/site";
+import { buildCollectionPageSchema } from "@/lib/structured-data";
 
 /** Twelve hours, the same interval as the GitHub release lookup. */
 export const revalidate = 43200;
@@ -18,15 +21,23 @@ export const revalidate = 43200;
 const TITLE = "Changelog";
 const DESCRIPTION =
   "Release notes for Agoras, loaded from GitHub Releases. Each note lists the version, publication date, and changes.";
+const FULL_TITLE = `${TITLE} — ${APP_NAME}`;
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/changelog/" },
+  alternates: { canonical: canonicalPath("/changelog/") },
   openGraph: {
-    title: TITLE,
+    ...socialOpenGraph(),
+    title: FULL_TITLE,
     description: DESCRIPTION,
-    url: "/changelog/",
+    url: canonicalPath("/changelog/"),
+    type: "website",
+  },
+  twitter: {
+    ...SOCIAL_TWITTER,
+    title: FULL_TITLE,
+    description: DESCRIPTION,
   },
 };
 
@@ -97,6 +108,17 @@ export default async function ChangelogPage() {
 
   return (
     <>
+      <JsonLdScript
+        data={buildCollectionPageSchema({
+          url: "/changelog/",
+          name: TITLE,
+          description: DESCRIPTION,
+          items: releases.map((release) => ({
+            name: release.version,
+            url: release.url,
+          })),
+        })}
+      />
       <a className="skip-link" href="#content">
         Skip to content
       </a>
