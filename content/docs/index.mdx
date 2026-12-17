@@ -1,16 +1,93 @@
 ---
-title: Documentation
-description: A command-line Python utility to publish and delete posts on X, Facebook, Instagram, LinkedIn, Discord, YouTube, TikTok, Threads, Telegram, and WhatsApp.
+title: "Documentation"
+description: "Install Agoras, connect your social networks, and automate publishing across ten platforms."
 ---
 
-A command-line Python utility to publish and delete posts on X, Facebook,
-Instagram, LinkedIn, Discord, YouTube, TikTok, Threads, Telegram, and
-WhatsApp.
+Agoras is a Python utility that helps publish and delete posts on the most
+popular social networks: X (formerly Twitter), Facebook, Instagram, LinkedIn,
+Discord, YouTube, TikTok, Threads, Telegram, and WhatsApp.
 
-Installation, platform guides, credentials, and the command reference will
-be added in this section.
+This site documents the application. The [GitHub Actions
+repository](https://github.com/LuisAlejandro/agoras-actions) lets you
+incorporate Agoras into your workflows.
 
-## API reference
+New here? Start with [Installation](/docs/installation/), then work through
+[Using Agoras](/docs/usage/). Back to the [homepage](https://agoras.dev).
 
-The internal Python API stays on Sphinx at the
-[API reference](https://reference.agoras.dev).
+## Architecture
+
+Agoras uses a modular five-package structure. Install only the components you
+need, or `pip install agoras` for the full CLI.
+
+```text
+agoras (CLI)
+└── agoras-platforms
+    └── agoras-core
+        ├── agoras-media
+        └── agoras-common
+```
+
+- **Modular packages**: `agoras-common`, `agoras-media`, `agoras-core`,
+  `agoras-platforms`, `agoras`
+- **10 platforms**: X, Facebook, Instagram, LinkedIn, Discord, YouTube, TikTok,
+  Threads, Telegram, WhatsApp
+- **OAuth callback server**: Easier browser-based authentication on supported
+  networks
+- **Platform-first CLI**: `agoras x post` instead of `agoras publish --network
+x --action post`
+
+Upgrading from Agoras 1.x? See the [migration
+guide](/docs/migration/).
+
+## Getting Started
+
+- [Installation](/docs/installation/) — install from PyPI or from source
+- [Using Agoras](/docs/usage/) — authorization, platform commands, and automation
+- [YAML Content Files](/docs/content-files/) — versioned content payloads
+- [Migration Guide](/docs/migration/) — move from `agoras publish` to the v2 CLI
+
+## Platform Guides
+
+- [X (formerly Twitter)](/docs/x/)
+- [Facebook](/docs/facebook/)
+- [Instagram](/docs/instagram/)
+- [LinkedIn](/docs/linkedin/)
+- [Discord](/docs/discord/)
+- [YouTube](/docs/youtube/)
+- [TikTok](/docs/tiktok/)
+- [Threads](/docs/threads/)
+- [Telegram](/docs/telegram/)
+- [WhatsApp](/docs/whatsapp/)
+
+## Getting Credentials
+
+- [X (formerly Twitter) credentials](/docs/credentials/x/)
+- [Facebook credentials](/docs/credentials/facebook/)
+- [Instagram credentials](/docs/credentials/instagram/)
+- [LinkedIn credentials](/docs/credentials/linkedin/)
+- [Discord credentials](/docs/credentials/discord/)
+- [YouTube and Google credentials](/docs/credentials/youtube/)
+- [TikTok credentials](/docs/credentials/tiktok/)
+- [Threads credentials](/docs/credentials/threads/)
+- [Telegram credentials](/docs/credentials/telegram/)
+- [WhatsApp credentials](/docs/credentials/whatsapp/)
+- [Google credentials](/docs/credentials/google/)
+
+## Reference
+
+- [Action Support Matrix](/docs/reference/action-support/)
+- [Complete Parameter Reference](/docs/reference/parameters/)
+- [Platform Arguments and Environment Variables](/docs/reference/platform-arguments-envvars/)
+
+## Advanced Topics
+
+- [RSS Feed Automation](/docs/rss/)
+- [API Reference](https://reference.agoras.dev/) — the internal Python API stays
+  on Sphinx
+
+## Developer Documentation
+
+- [Contributing](https://github.com/LuisAlejandro/agoras/blob/develop/CONTRIBUTING.rst)
+- [Authors](https://github.com/LuisAlejandro/agoras/blob/develop/AUTHORS.rst)
+- [Changelog](/changelog/)
+- [Maintainer](https://github.com/LuisAlejandro/agoras/blob/develop/MAINTAINER.rst)

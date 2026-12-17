@@ -2,7 +2,31 @@
   "title": "Agoras",
   "pages": [
     "index",
+    "---Getting Started---",
+    "installation",
+    "usage",
+    "content-files",
+    "migration",
+    "---Platform Guides---",
+    "x",
+    "facebook",
+    "instagram",
+    "linkedin",
+    "discord",
+    "youtube",
+    "tiktok",
+    "threads",
+    "telegram",
+    "whatsapp",
+    "---Getting Credentials---",
+    "credentials",
     "---Reference---",
-    "external:[API Reference](https://reference.agoras.dev)"
+    "reference",
+    "---Advanced Topics---",
+    "rss",
+    "---Developer---",
+    "external:[API Reference](https://reference.agoras.dev)",
+    "[Changelog](/changelog/)",
+    "external:[Contributing](https://github.com/LuisAlejandro/agoras/blob/develop/CONTRIBUTING.rst)"
   ]
 }
