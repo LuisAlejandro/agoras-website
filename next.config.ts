@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { createMDX } from "fumadocs-mdx/next";
 
 /**
  * Both blog flags or neither.
@@ -54,10 +55,8 @@ const nextConfig: NextConfig = {
   },
 };
 
-/** Placeholder until the Fumadocs MDX wrapper is added. */
-function withMDX(config: NextConfig): NextConfig {
-  return config;
-}
+/** Compiles `content/docs` into this Next.js build. */
+const withMDX = createMDX();
 
 /**
  * Placeholder until Sentry is wired. The real wrapper, imported from
