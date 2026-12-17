@@ -705,9 +705,49 @@ li code {
   }
 }
 
+/* Analytics consent. It sits above the page and never blocks it. */
+.consent {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  width: min(24rem, calc(100vw - 40px));
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 18px 50px rgba(45, 43, 43, 0.18);
+}
+
+.consent-text {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.consent-actions .btn {
+  min-height: 0;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
 @media (max-width: 720px) {
   .footer-nav {
     margin-left: 0;
+  }
+
+  .consent {
+    right: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
   }
 }
 

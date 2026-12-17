@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import Footer from "@/app/components/footer";
 import Header from "@/app/components/header";
+import { logError } from "@/lib/logger";
 
 function errorDigest(error: unknown): string | undefined {
   if (typeof error !== "object" || error === null || !("digest" in error)) {
@@ -23,9 +24,9 @@ export default function ErrorPage({
   const digest = errorDigest(error);
 
   useEffect(() => {
-    console.error(error);
+    logError("route-error", error, { digest });
     document.title = "Something went wrong · Agoras";
-  }, [error]);
+  }, [error, digest]);
 
   return (
     <>

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import Analytics from "@/app/components/analytics";
+import ConsentGate from "@/app/components/consent";
 import { ErrorBoundary } from "@/app/components/error-boundary";
 import { APP_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import "../globals.css";
@@ -54,6 +56,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <ErrorBoundary>{children}</ErrorBoundary>
+        {/* Analytics is isolated behind its own boundary: a blocked or hostile
+            third-party script must not take the page down with it. It mounts
+            only after analytics consent. */}
+        <ErrorBoundary fallback={null}>
+          <ConsentGate>
+            <Analytics />
+          </ConsentGate>
+        </ErrorBoundary>
       </body>
     </html>
   );
