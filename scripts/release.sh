@@ -31,7 +31,8 @@ fi
 release_check_host_tools
 release_require_clean_worktree
 
-if ! git config --get gitflow.branch.master >/dev/null 2>&1; then
+if ! git config --get gitflow.branch.master >/dev/null 2>&1 &&
+    [[ $(git config --bool gitflow.initialized || true) != true ]]; then
     print_warning "Git flow not initialized. Initializing with default settings..."
     git flow init -d
 fi
