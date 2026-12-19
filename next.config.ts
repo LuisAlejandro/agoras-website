@@ -205,6 +205,21 @@ const nextConfig: NextConfig = {
       permanent("/migration/index.html", "/docs/migration/"),
       permanent("/migration", "/docs/migration/"),
 
+      // Sphinx source views stay with the API reference, not the MDX docs.
+      permanent(
+        "/en/:version/_modules/:path*.html",
+        `${REFERENCE}/en/latest/_modules/:path*.html`
+      ),
+
+      // Twitter was renamed to X. Also repair the old redirect destinations.
+      permanent("/en/:version/twitter.html", "/docs/x/"),
+      permanent(
+        "/en/:version/credentials/twitter.html",
+        "/docs/credentials/x/"
+      ),
+      permanent("/docs/twitter", "/docs/x/"),
+      permanent("/docs/credentials/twitter", "/docs/credentials/x/"),
+
       // Every versioned doc page: latest, stable, and tagged releases.
       permanent("/en/:version/:path*.html", "/docs/:path*/"),
 

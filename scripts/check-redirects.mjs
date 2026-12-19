@@ -120,6 +120,25 @@ for (const version of VERSIONS) {
 add("/migration/index.html", "/docs/migration/");
 add("/migration", "/docs/migration/");
 
+// Renamed docs and the paths produced by the previous generic redirect.
+for (const prefix of ["", "credentials/"]) {
+  const target = `/docs/${prefix}x/`;
+  for (const version of VERSIONS) {
+    add(`/en/${version}/${prefix}twitter.html`, target);
+  }
+  add(`/docs/${prefix}twitter`, target);
+  add(`/docs/${prefix}twitter/`, target);
+}
+
+for (const slug of ["agoras/common/logger", "agoras/cli/registry"]) {
+  for (const version of VERSIONS) {
+    add(
+      `/en/${version}/_modules/${slug}.html`,
+      `${REFERENCE}/en/latest/_modules/${slug}.html`
+    );
+  }
+}
+
 // Every migrated doc page, versioned and unversioned.
 const slugs = walkDocs(docsRoot, "").sort();
 for (const slug of slugs) {
