@@ -5,7 +5,7 @@ Next.js site for [agoras.dev](https://agoras.dev). The Python package lives in
 API reference stays on Sphinx at
 [reference.agoras.dev](https://reference.agoras.dev).
 
-Current version: 0.1.0
+Current version: 0.1.1
 
 License: GPL-3.0-or-later (`LICENSE`).
 
