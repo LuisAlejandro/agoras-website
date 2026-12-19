@@ -14,7 +14,7 @@ COMPOSE = docker compose -p $(PROJECT_NAME) -f docker-compose.yml
 exec_on_docker = $(COMPOSE) exec app
 
 .PHONY: help image start stop down dependencies serve build lint format test console \
-	release release-patch release-minor release-major release-preflight
+	release release-patch release-minor release-major release-preflight undo-release
 
 help:
 	@echo "Available commands:"
@@ -34,6 +34,7 @@ help:
 	@echo "  release-minor - cut a minor release"
 	@echo "  release-major - cut a major release"
 	@echo "  release-preflight - install, format, lint and test without publishing"
+	@echo "  undo-release  - roll back a release (VERSION=x.y.z)"
 
 image:
 	@$(COMPOSE) build
@@ -85,3 +86,6 @@ release-preflight:
 	@$(MAKE) format
 	@$(MAKE) lint
 	@$(MAKE) test
+
+undo-release:
+	@./scripts/rollback.sh release
