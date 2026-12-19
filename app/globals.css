@@ -1,9 +1,6 @@
 @import "tailwindcss";
 
-/* Agoras palette, taken from the product landing page.
-   Component CSS reads the custom properties so the dark scheme can
-   override them. The @theme block exposes the same light palette to
-   Tailwind utilities. */
+/* Shared light palette for Tailwind utilities and component styles. */
 @theme {
   --color-ink: #2d2b2b;
   --color-ink-soft: #5b5858;
@@ -19,7 +16,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --ink: #2d2b2b;
   --ink-soft: #5b5858;
   --paper: #ffffff;
@@ -33,44 +30,19 @@
   --button-bg-hover: #095c38;
   --button-fg: #ffffff;
   --focus: #0c7446;
-  --install-bg: #2d2b2b;
-  --install-fg: #f4f2ed;
-  --install-border: #2d2b2b;
-  --code-bg: #23211f;
-  --code-fg: #ecebe6;
-  --code-comment: #a8a49c;
-  --code-prompt: #5da649;
+  --install-bg: var(--paper);
+  --install-fg: var(--ink);
+  --install-border: var(--line);
+  --code-bg: var(--paper-2);
+  --code-fg: var(--ink);
+  --code-comment: var(--ink-soft);
+  --code-prompt: var(--green-text);
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
   --mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
     monospace;
   --measure: 1040px;
   --radius: 12px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --ink: #f4f2ed;
-    --ink-soft: #c8c3b8;
-    --paper: #1c1b19;
-    --paper-2: #262421;
-    --line: #3c3833;
-    --green: #8dcc73;
-    --green-dark: #8dcc73;
-    --green-text: #9ad883;
-    --button-bg: #8dcc73;
-    --button-bg-hover: #b6e8a4;
-    --button-fg: #13210e;
-    --focus: #d5f5c8;
-    --install-bg: #121110;
-    --install-border: #3c3833;
-    --install-fg: #f4f2ed;
-    --code-bg: #121110;
-    --code-fg: #ecebe6;
-    --code-comment: #b7b2a8;
-    --code-prompt: #8dcc73;
-  }
 }
 
 html {
