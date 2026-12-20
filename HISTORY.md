@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 0.1.2 (2026-12-20)
+
+### Changed
+
+* Unify site layouts and refresh Agoras branding. [Luis Alejandro Martínez Faneyth]
+
+
 ## 0.1.1 (2026-12-19)
 
 ### Added
