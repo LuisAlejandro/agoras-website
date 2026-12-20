@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import { LOCALES } from "@/lib/i18n/locale";
 import { UI } from "@/lib/i18n/ui";
+import { siteFontClass } from "@/app/fonts";
 import { logError } from "@/lib/logger";
 import "./globals.css";
+import "./editorial.css";
 
 /**
  * Root error boundary. It replaces the root layout of whichever locale failed,
@@ -27,26 +29,26 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="en">
+    <html lang="en" className={siteFontClass}>
       <body>
-        <main className="status-page wrap">
+        <main className="ed-status ed-wrap ed-wrap--narrow">
           {LOCALES.map((locale) => {
             const copy = UI[locale].status.globalError;
             return (
               <div key={locale} lang={locale}>
-                <p className="status-kicker">{copy.eyebrow}</p>
+                <p className="ed-eyebrow">{copy.eyebrow}</p>
                 <h1>{copy.heading}</h1>
                 <p>{copy.body}</p>
                 {error.digest ? (
-                  <p className="status-ref">
+                  <p className="ed-status-ref">
                     {copy.reference}
                     <code>{error.digest}</code>
                   </p>
                 ) : null}
-                <div className="status-actions">
+                <div className="ed-actions">
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="ed-btn"
                     onClick={() => retry()}
                   >
                     {copy.retry}
@@ -54,7 +56,7 @@ export default function GlobalError({
                   {/* A hard navigation on purpose: this boundary replaces the
                       root layout, so the router may be the broken part. */}
                   <a
-                    className="btn btn-ghost"
+                    className="ed-btn ed-btn--ghost"
                     href={locale === "es" ? "/es/" : "/"}
                   >
                     {copy.home}

@@ -1,0 +1,242 @@
+/* Changelog editorial layout. */
+
+.changelog {
+  padding-bottom: clamp(48px, 6vw, 88px);
+}
+
+.changelog .release-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.changelog .release {
+  border-top: 1px solid var(--ink);
+  padding: 30px 0 48px;
+  margin: 0;
+}
+
+.changelog .release:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.changelog .release-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 14px;
+}
+
+.changelog .release h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 4vw, 3.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.changelog .release-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.changelog .release-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.changelog .release-meta a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.changelog .release-notes {
+  min-width: 0;
+  max-width: 74ch;
+  margin-top: 22px;
+  font-size: 16px;
+  line-height: 1.62;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.changelog .release-notes > * + * {
+  margin-top: 14px;
+}
+
+.changelog .release-notes > :first-child {
+  margin-top: 0;
+}
+
+.changelog .release-notes h3,
+.changelog .release-notes h4,
+.changelog .release-notes h5,
+.changelog .release-notes h6 {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.changelog .release-notes h3 {
+  font-size: 1.8rem;
+}
+
+.changelog .release-notes h4 {
+  font-size: 1.5rem;
+}
+
+.changelog .release-notes h5,
+.changelog .release-notes h6 {
+  font-size: 1.25rem;
+}
+
+.changelog .release-notes ul,
+.changelog .release-notes ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.changelog .release-notes li + li,
+.changelog .release-notes li > ul,
+.changelog .release-notes li > ol,
+.changelog .release-notes li > p + p {
+  margin-top: 0.4em;
+}
+
+.changelog .release-notes li:has(> input[type="checkbox"]) {
+  list-style: none;
+}
+
+.changelog .release-notes input[type="checkbox"] {
+  margin-right: 0.5em;
+  accent-color: var(--ink);
+  vertical-align: middle;
+}
+
+.changelog .release-notes blockquote {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--ink);
+  color: var(--muted);
+}
+
+.changelog .release-notes hr {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.changelog .release-notes pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 0;
+  border-left: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+.changelog .release-notes pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+}
+
+.changelog .release-notes :not(pre) > code {
+  padding: 1px 6px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.84em;
+}
+
+.changelog .release-notes a,
+.changelog .release-fallback a,
+.changelog .release-history a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.changelog .release-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.changelog .release-notes table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.changelog .release-notes th,
+.changelog .release-notes td {
+  padding: 8px 12px;
+  border: 1px solid var(--ink);
+  text-align: left;
+  vertical-align: top;
+}
+
+.changelog .release-notes th {
+  background: var(--paper-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.changelog .release-notes img {
+  max-width: 100%;
+  height: auto;
+}
+
+.changelog .release-fallback {
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.changelog .release-history {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}

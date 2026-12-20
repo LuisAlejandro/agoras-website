@@ -3,33 +3,162 @@
 @import "fumadocs-ui/css/preset.css";
 
 /*
- * Light paper, ink, and the Agoras green. These are Fumadocs tokens only;
- * the marketing page owns the shared palette in globals.css. The docs route
- * is light-first, so the dark set is unused while the theme switch is off.
+ * Editorial docs system. The Fumadocs tokens are remapped to the warm paper,
+ * ink, and hairline palette; typography uses the same serif/sans/mono trio as
+ * the rest of the site. Light-only: the theme switch is disabled.
  */
 :root {
-  --color-fd-background: #ffffff;
-  --color-fd-foreground: #2d2b2b;
-  --color-fd-muted: #f7f6f3;
-  --color-fd-muted-foreground: #5b5858;
-  --color-fd-popover: #ffffff;
-  --color-fd-popover-foreground: #2d2b2b;
-  --color-fd-card: #f7f6f3;
-  --color-fd-card-foreground: #2d2b2b;
-  --color-fd-border: #e4e1da;
-  --color-fd-primary: #108c55;
-  --color-fd-primary-foreground: #ffffff;
-  --color-fd-secondary: #f7f6f3;
-  --color-fd-secondary-foreground: #2d2b2b;
-  --color-fd-accent: rgba(93, 166, 73, 0.16);
-  --color-fd-accent-foreground: #2d2b2b;
-  --color-fd-ring: #5da649;
-  --color-fd-overlay: rgba(45, 43, 43, 0.4);
+  --color-fd-background: #fdfcfa;
+  --color-fd-foreground: #0b0b0b;
+  --color-fd-muted: #f5f3ee;
+  --color-fd-muted-foreground: #4a4845;
+  --color-fd-popover: #fdfcfa;
+  --color-fd-popover-foreground: #0b0b0b;
+  --color-fd-card: #fdfcfa;
+  --color-fd-card-foreground: #0b0b0b;
+  --color-fd-border: #d9d4ca;
+  --color-fd-primary: #0b0b0b;
+  --color-fd-primary-foreground: #fdfcfa;
+  --color-fd-secondary: #f5f3ee;
+  --color-fd-secondary-foreground: #0b0b0b;
+  --color-fd-accent: rgba(11, 11, 11, 0.06);
+  --color-fd-accent-foreground: #0b0b0b;
+  --color-fd-ring: #0b0b0b;
+  --color-fd-overlay: rgba(11, 11, 11, 0.4);
+}
+
+#nd-docs-layout {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+/* Sidebar ------------------------------------------------------------ */
+#nd-sidebar {
+  background: var(--paper) !important;
+  border-color: var(--ink) !important;
+  font-family: var(--sans);
+}
+
+#nd-sidebar .rounded-lg,
+#nd-sidebar .rounded-md,
+#nd-sidebar .rounded-xl {
+  border-radius: 0 !important;
+}
+
+#nd-sidebar a:not(.lang-switch)[href="/docs/"],
+#nd-sidebar a:not(.lang-switch)[href="/es/docs/"] {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.9rem;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+#nd-sidebar button[data-search] {
+  border: 1px solid var(--ink) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#nd-sidebar kbd {
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  border: 1px solid var(--ink);
+  background: transparent;
+}
+
+#nd-sidebar a,
+#nd-sidebar button {
+  border-radius: 0 !important;
+}
+
+#nd-sidebar a[data-active="true"],
+#nd-sidebar a[aria-current="page"] {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+}
+
+#nd-sidebar .lang-switch {
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 4px 0 !important;
+  min-height: 0;
+  background: transparent !important;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+#nd-sidebar .lang-switch:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Mobile header ------------------------------------------------------ */
+#nd-subnav {
+  background: var(--paper) !important;
+  border-bottom: 1px solid var(--ink) !important;
+  backdrop-filter: none;
+}
+
+#nd-subnav > a {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
+
+/* Page typography ---------------------------------------------------- */
+#nd-page {
+  color: var(--ink);
+}
+
+#nd-page h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 4.2vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+#nd-page h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.4vw, 2.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.012em;
+}
+
+#nd-page h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 1.9vw, 1.65rem);
+  line-height: 1.1;
+  letter-spacing: -0.008em;
+}
+
+#nd-page h4 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.15;
 }
 
 #nd-page .prose {
   max-width: 72ch;
-  line-height: 1.75;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
 }
 
 #nd-page .prose :is(p, ul, ol) {
@@ -37,11 +166,119 @@
 }
 
 #nd-page .prose a {
-  color: var(--color-fd-foreground);
-  text-decoration-color: var(--color-fd-border);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(11, 11, 11, 0.4);
+  text-underline-offset: 3px;
 }
 
 #nd-page .prose a:hover {
-  color: var(--color-fd-primary);
+  color: var(--ink);
   text-decoration-color: currentColor;
+}
+
+#nd-page .prose :not(pre) > code {
+  padding: 1px 5px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.84em;
+}
+
+#nd-page pre {
+  border: 0;
+  border-left: 2px solid var(--ink);
+  border-radius: 0 !important;
+  background: var(--paper-2) !important;
+  color: var(--ink) !important;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+#nd-page pre code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Monochrome code: keep Shiki's token structure, drop its colour palette. */
+#nd-page pre code span {
+  color: inherit !important;
+}
+
+#nd-page figure,
+#nd-page .rounded-lg,
+#nd-page .rounded-xl,
+#nd-page .rounded-md {
+  border-radius: 0 !important;
+}
+
+#nd-page blockquote {
+  border-left: 2px solid var(--ink);
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.3;
+  padding-left: 18px;
+}
+
+#nd-page hr {
+  border-color: var(--ink);
+}
+
+#nd-page table {
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+#nd-page th,
+#nd-page td {
+  border: 1px solid var(--ink);
+  padding: 8px 12px;
+}
+
+#nd-page th {
+  background: var(--paper-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#nd-page img {
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+/* Table of contents -------------------------------------------------- */
+#nd-toc {
+  border-color: var(--ink) !important;
+}
+
+#toc-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#nd-toc a {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+#nd-toc a:hover,
+#nd-toc a[data-active="true"],
+#nd-toc a[aria-current="true"] {
+  color: var(--ink);
+}
+
+/* Docs links/cards get square corners like the rest of the system. */
+#nd-page a[class*="rounded"],
+#nd-page div[class*="rounded"] {
+  border-radius: 0 !important;
 }

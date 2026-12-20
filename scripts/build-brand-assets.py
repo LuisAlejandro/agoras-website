@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy Agoras brand files and derive the favicon, touch icon, and OG card.
+"""Copy Agoras brand files and derive the logo PNG, favicon, touch icon, and OG card.
 
 Source of truth is ``docs/_static/`` in the Agoras repository (a sibling
 checkout, or ``AGORAS_REPO``). Outputs are written to ``public/assets/agoras/``
@@ -26,7 +26,6 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "public" / "assets" / "agoras"
 SOURCE_FILES = (
     "logo.svg",
-    "logo.png",
     "banner.svg",
     "social-card.svg",
     "title.svg",
@@ -34,7 +33,7 @@ SOURCE_FILES = (
 ICO_SIZES = (16, 32, 48)
 APPLE_SIZE = 180
 OG_SIZE = (1200, 630)
-PAPER = "#ffffff"
+PAPER = "#fdfcfa"
 
 NODE_SCRIPT = r"""
 const fs = require("fs");
@@ -169,6 +168,19 @@ def quicklook_png(source: Path, longest: int) -> Path:
     return pngs[0]
 
 
+def logo_png_job(source: Path, density: int) -> dict[str, object]:
+    return {
+        "input": str(source),
+        "output": str(OUT_DIR / "logo.png"),
+        "width": 1024,
+        "height": 1024,
+        "density": density,
+        "fit": "cover",
+        "background": PAPER,
+        "flatten": False,
+    }
+
+
 def square_jobs(source: Path, outputs: list[tuple[Path, int]], density: int) -> list[dict[str, object]]:
     return [
         {
@@ -209,7 +221,13 @@ def render(static: Path) -> None:
 
     try:
         try:
-            run_sharp([*square_jobs(logo, icon_outputs, 432), og_job(card, 216)])
+            run_sharp(
+                [
+                    logo_png_job(logo, 432),
+                    *square_jobs(logo, icon_outputs, 432),
+                    og_job(card, 216),
+                ]
+            )
         except RuntimeError as error:
             print(f"sharp SVG render failed ({error}); trying Quick Look", file=sys.stderr)
             logo_png = quicklook_png(logo, 1024)
@@ -217,6 +235,7 @@ def render(static: Path) -> None:
             try:
                 run_sharp(
                     [
+                        logo_png_job(logo_png, 72),
                         *square_jobs(logo_png, icon_outputs, 72),
                         og_job(card_png, 72),
                     ]
@@ -228,6 +247,7 @@ def render(static: Path) -> None:
 
         pngs = [(part_dir / f"{size}.png").read_bytes() for size in ICO_SIZES]
         write_ico(OUT_DIR / "favicon.ico", pngs, ICO_SIZES)
+        assert_png(OUT_DIR / "logo.png", 1024, 1024)
         assert_png(OUT_DIR / "apple-touch-icon.png", APPLE_SIZE, APPLE_SIZE)
         assert_png(OUT_DIR / "og-card.png", *OG_SIZE)
         for size in ICO_SIZES:
@@ -256,6 +276,7 @@ def main() -> int:
         "wrote public/assets/agoras/favicon.ico "
         f"({', '.join(f'{size}x{size}' for size in ICO_SIZES)})"
     )
+    print("wrote public/assets/agoras/logo.png (1024x1024)")
     print(f"wrote public/assets/agoras/apple-touch-icon.png ({APPLE_SIZE}x{APPLE_SIZE})")
     print(f"wrote public/assets/agoras/og-card.png ({OG_SIZE[0]}x{OG_SIZE[1]})")
     return 0

@@ -6,8 +6,10 @@ import { ErrorBoundary } from "@/app/components/error-boundary";
 import { FACTS } from "@/lib/i18n/facts";
 import { homeHref, languageAlternates } from "@/lib/i18n/locale";
 import { METADATA_BASE, SOCIAL_TWITTER, socialOpenGraph } from "@/lib/metadata";
+import { siteFontClass } from "@/app/fonts";
 import { APP_NAME } from "@/lib/site";
 import "../globals.css";
+import "../editorial.css";
 
 const LOCALE = "es";
 const COPY = FACTS[LOCALE];
@@ -60,7 +62,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={LOCALE}>
+    <html lang={LOCALE} className={siteFontClass}>
       <body>
         <ErrorBoundary locale={LOCALE}>{children}</ErrorBoundary>
         <ErrorBoundary fallback={null}>

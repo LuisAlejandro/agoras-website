@@ -41,28 +41,28 @@ export default function ErrorPage({
         {ui.skipLink}
       </a>
       <Header locale={locale} languageHref={homeHref(otherLocale(locale))} />
-      <main id="content" tabIndex={-1} className="status-page wrap">
-        <p className="status-kicker">{copy.eyebrow}</p>
+      <main
+        id="content"
+        tabIndex={-1}
+        className="ed-status ed-wrap ed-wrap--narrow"
+      >
+        <p className="ed-eyebrow">{copy.eyebrow}</p>
         <h1>{copy.heading}</h1>
         <p>{copy.body}</p>
         {digest ? (
-          <p className="status-ref">
+          <p className="ed-status-ref">
             {copy.reference}
             <code>{digest}</code>
           </p>
         ) : null}
-        <div className="status-actions">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => retry()}
-          >
+        <div className="ed-actions">
+          <button type="button" className="ed-btn" onClick={() => retry()}>
             {copy.retry}
           </button>
-          <Link className="btn btn-ghost" href={home}>
+          <Link className="ed-btn ed-btn--ghost" href={home}>
             {copy.home}
           </Link>
-          <Link className="btn btn-ghost" href={`${home}docs/`}>
+          <Link className="ed-btn ed-btn--ghost" href={`${home}docs/`}>
             {copy.docs}
           </Link>
         </div>

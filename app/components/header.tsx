@@ -1,10 +1,9 @@
-"use client";
-
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import LanguageSwitch from "@/app/components/language-switch";
 import { PUBLIC_FEATURE_BLOG } from "@/lib/features";
 import { DEFAULT_LOCALE, homeHref, type Locale } from "@/lib/i18n/locale";
+import { MARKETING } from "@/lib/i18n/marketing";
 import { UI } from "@/lib/i18n/ui";
 import { PYPI_URL, REFERENCE_URL, REPO_URL } from "@/lib/site";
 
@@ -22,6 +21,8 @@ type HeaderProps = {
   docsPaths?: readonly string[];
   /** Optional replacement for the default language control. */
   languageSlot?: ReactNode;
+  /** Display version for the top strip, when the page knows it. */
+  releaseTag?: string | null;
 };
 
 function navItems(locale: Locale, blog: boolean): NavItem[] {
@@ -46,34 +47,17 @@ function navItems(locale: Locale, blog: boolean): NavItem[] {
   return items;
 }
 
-function Item({
-  item,
-  externalNote,
-  onNavigate,
-}: {
-  item: NavItem;
-  externalNote: string;
-  onNavigate?: () => void;
-}) {
+function Item({ item, externalNote }: { item: NavItem; externalNote: string }) {
   if (item.external) {
     return (
-      <a
-        href={item.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={onNavigate}
-      >
+      <a href={item.href} target="_blank" rel="noopener noreferrer">
         {item.label}
         <span className="sr-only"> {externalNote}</span>
       </a>
     );
   }
 
-  return (
-    <Link href={item.href} onClick={onNavigate}>
-      {item.label}
-    </Link>
-  );
+  return <Link href={item.href}>{item.label}</Link>;
 }
 
 export default function Header({
@@ -81,30 +65,13 @@ export default function Header({
   languageHref,
   docsPaths,
   languageSlot,
+  releaseTag,
 }: HeaderProps) {
-  const copy = UI[locale].header;
+  const header = UI[locale].header;
   const ui = UI[locale];
+  const hero = MARKETING[locale].hero;
   const items = navItems(locale, PUBLIC_FEATURE_BLOG);
-  const [open, setOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    function onKey(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      toggleRef.current?.focus();
-    }
-
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  function closeMenu() {
-    setOpen(false);
-  }
-
+  const home = homeHref(locale);
   const switchControl = languageSlot ?? (
     <LanguageSwitch
       locale={locale}
@@ -114,51 +81,29 @@ export default function Header({
   );
 
   return (
-    <header className="site-header">
-      <div className="wrap header-bar">
-        <Link
-          href={homeHref(locale)}
-          className="brand"
-          aria-label={copy.homeAria}
-        >
-          <img src="/assets/agoras/logo.svg" alt="" width={32} height={32} />
-          <span>agoras</span>
+    <header className="ed-header">
+      <div className="ed-wrap">
+        <div className="ed-strip ed-cap">
+          <span>Agoras — {hero.stripLabel}</span>
+          <span>
+            Python 3.10+ · GPL-3.0{releaseTag ? ` · ${releaseTag}` : ""}
+          </span>
+          {switchControl}
+        </div>
+      </div>
+      <div className="ed-wrap ed-mast">
+        <div className="side">{hero.mastheadLeft}</div>
+        <Link href={home} className="logo" aria-label={header.homeAria}>
+          Agoras<i>.</i>
         </Link>
-        <button
-          ref={toggleRef}
-          type="button"
-          className={open ? "nav-toggle is-open" : "nav-toggle"}
-          aria-label={open ? copy.menuClose : copy.menuOpen}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-        <nav className="nav-links" aria-label={copy.navAria}>
+        <div className="side">{hero.mastheadRight}</div>
+      </div>
+      <nav className="ed-nav" aria-label={header.navAria}>
+        <div className="ed-wrap in">
           {items.map((item) => (
             <Item key={item.href} item={item} externalNote={ui.externalNote} />
           ))}
-          <div className="nav-locale">{switchControl}</div>
-        </nav>
-      </div>
-      <nav
-        id="mobile-menu"
-        className={open ? "mobile-menu is-open" : "mobile-menu"}
-        aria-label={copy.navAria}
-        hidden={!open}
-      >
-        {items.map((item) => (
-          <Item
-            key={item.href}
-            item={item}
-            externalNote={ui.externalNote}
-            onNavigate={closeMenu}
-          />
-        ))}
-        <div className="nav-locale">{switchControl}</div>
+        </div>
       </nav>
     </header>
   );

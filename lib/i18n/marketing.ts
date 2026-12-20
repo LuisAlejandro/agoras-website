@@ -28,6 +28,13 @@ export type MarketingCopy = {
     latestRelease: string;
     getStarted: string;
     readDocs: string;
+    mastheadLeft: string;
+    mastheadRight: string;
+    stripLabel: string;
+    kicker: string;
+    plateLabel: string;
+    plateCaption: string;
+    plateNote: string;
   };
   install: {
     copy: string;
@@ -43,6 +50,7 @@ export type MarketingCopy = {
   networks: {
     heading: string;
     note: string;
+    guideLink: string;
   };
   authorize: {
     heading: string;
@@ -80,6 +88,13 @@ const EN: MarketingCopy = {
     latestRelease: "Latest release",
     getStarted: "Get started",
     readDocs: "Read the docs",
+    mastheadLeft: "Publish & delete posts on ten social networks",
+    mastheadRight: "Built for the terminal and for CI pipelines",
+    stripLabel: "A social network CLI",
+    kicker: "A command-line utility for the public square",
+    plateLabel: "Plate I",
+    plateCaption: "Ten networks, one credential store",
+    plateNote: "“Authorize once, then post, thread, upload video, or delete.”",
   },
   install: {
     copy: "Copy",
@@ -95,6 +110,7 @@ const EN: MarketingCopy = {
   networks: {
     heading: "Supported networks",
     note: "One CLI, one credential store, one content format. Each platform keeps its own guide and its own action set.",
+    guideLink: "Read guide",
   },
   authorize: {
     heading: "Authorize once, post many times",
@@ -189,6 +205,14 @@ const ES: MarketingCopy = {
     latestRelease: "Última versión",
     getStarted: "Primeros pasos",
     readDocs: "Leer la documentación",
+    mastheadLeft: "Publica y elimina publicaciones en diez redes sociales",
+    mastheadRight: "Hecho para la terminal y para pipelines de CI",
+    stripLabel: "Una CLI de redes sociales",
+    kicker: "Una utilidad de línea de comandos para la plaza pública",
+    plateLabel: "Lámina I",
+    plateCaption: "Diez redes, un solo almacén de credenciales",
+    plateNote:
+      "«Autoriza una vez y después publica, crea hilos, sube vídeo o elimina».",
   },
   install: {
     copy: "Copiar",
@@ -204,6 +228,7 @@ const ES: MarketingCopy = {
   networks: {
     heading: "Redes admitidas",
     note: "Una sola CLI, un solo almacén de credenciales y un solo formato de contenido. Cada plataforma mantiene su propia guía y su propio conjunto de acciones.",
+    guideLink: "Leer guía",
   },
   authorize: {
     heading: "Autoriza una vez y publica muchas veces",

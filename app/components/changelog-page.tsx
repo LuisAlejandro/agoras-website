@@ -14,6 +14,7 @@ import { UI } from "@/lib/i18n/ui";
 import { renderReleaseMarkdown } from "@/lib/render-release-markdown";
 import { HISTORY_URL, RELEASES_URL } from "@/lib/site";
 import { buildCollectionPageSchema } from "@/lib/structured-data";
+import "@/app/changelog.css";
 
 function ExternalLink({
   href,
@@ -91,6 +92,12 @@ export default async function ChangelogPage({ locale }: { locale: Locale }) {
   const ui = UI[locale];
   const home = homeHref(locale);
   const languageHref = locale === "en" ? "/es/changelog/" : "/changelog/";
+  const latestVersion = releases[0]?.version ?? null;
+  const releaseTag = latestVersion
+    ? latestVersion.startsWith("v")
+      ? latestVersion
+      : `v${latestVersion}`
+    : null;
 
   return (
     <>
@@ -109,23 +116,32 @@ export default async function ChangelogPage({ locale }: { locale: Locale }) {
       <a className="skip-link" href="#content">
         {ui.skipLink}
       </a>
-      <Header locale={locale} languageHref={languageHref} />
-      <main id="content" tabIndex={-1}>
-        <div className="hero">
-          <div className="wrap">
+      <Header
+        locale={locale}
+        languageHref={languageHref}
+        releaseTag={releaseTag}
+      />
+      <main id="content" tabIndex={-1} className="changelog">
+        <div className="ed-hero">
+          <div className="ed-wrap ed-wrap--narrow">
+            <div className="ed-kicker">
+              <span>{copy.title}</span>
+              <span className="rule" />
+              <span>{releaseTag ?? "GitHub"}</span>
+            </div>
             <h1>{copy.heading}</h1>
-            <p className="lede">{copy.lede}</p>
+            <p className="ed-lede">{copy.lede}</p>
             {locale !== "en" ? (
-              <p className="section-note release-language-note">
+              <p className="ed-note release-language-note">
                 {copy.releaseLanguageNote}
               </p>
             ) : null}
           </div>
         </div>
-        <section className="section">
-          <div className="wrap">
+        <section className="ed-sec">
+          <div className="ed-wrap ed-wrap--narrow">
             {releases.length === 0 ? (
-              <p className="section-note release-fallback">
+              <p className="release-fallback">
                 {copy.fallbackBefore}
                 <ExternalLink href={RELEASES_URL} note={ui.externalNote}>
                   {copy.releasesPage}
@@ -144,7 +160,7 @@ export default async function ChangelogPage({ locale }: { locale: Locale }) {
                 ))}
               </ol>
             )}
-            <p className="section-note release-history">
+            <p className="release-history">
               {copy.historyBefore}
               <ExternalLink href={HISTORY_URL} note={ui.externalNote}>
                 {copy.historyLink}

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import BlogHeader from "@/app/components/blog-header";
 import Footer from "@/app/components/footer";
+import Header from "@/app/components/header";
 import { FEATURE_BLOG } from "@/lib/features";
 import { APP_NAME } from "@/lib/site";
 import "../../blog.css";
@@ -35,10 +35,10 @@ export default function BlogLayout({
   }
 
   return (
-    <div id="blog-page">
-      <BlogHeader />
-      <main>{children}</main>
+    <>
+      <Header locale="en" languageHref="/es/" />
+      <main id="blog-page">{children}</main>
       <Footer locale="en" languageHref="/es/" />
-    </div>
+    </>
   );
 }

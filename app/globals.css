@@ -2,45 +2,55 @@
 
 /* Shared light palette for Tailwind utilities and component styles. */
 @theme {
-  --color-ink: #2d2b2b;
-  --color-ink-soft: #5b5858;
-  --color-paper: #ffffff;
-  --color-paper-2: #f7f6f3;
-  --color-line: #e4e1da;
-  --color-green: #5da649;
-  --color-green-dark: #108c55;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+  --color-ink: #0b0b0b;
+  --color-ink-soft: #4a4845;
+  --color-paper: #fdfcfa;
+  --color-paper-2: #f5f3ee;
+  --color-line: #0b0b0b;
+  --color-green: #0b0b0b;
+  --color-green-dark: #0b0b0b;
+  --font-sans:
+    var(--font-editorial-body), system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
   --font-mono:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
-    monospace;
+    var(--font-editorial-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
 }
 
 :root {
   color-scheme: only light;
-  --ink: #2d2b2b;
-  --ink-soft: #5b5858;
-  --paper: #ffffff;
-  --paper-2: #f7f6f3;
-  --line: #e4e1da;
-  --green: #5da649;
-  --green-dark: #108c55;
-  /* Darkened from #108c55 so body text and white-on-green controls clear AA. */
-  --green-text: #0c7446;
-  --button-bg: #0c7446;
-  --button-bg-hover: #095c38;
-  --button-fg: #ffffff;
-  --focus: #0c7446;
+  --ink: #0b0b0b;
+  --ink-soft: #4a4845;
+  --muted: #4a4845;
+  --paper: #fdfcfa;
+  --paper-2: #f5f3ee;
+  --line: #0b0b0b;
+  --hair: #0b0b0b;
+  --green: #0b0b0b;
+  --green-dark: #0b0b0b;
+  /* Kept as token names for legacy classes; all resolve to ink on paper. */
+  --green-text: #0b0b0b;
+  --button-bg: #0b0b0b;
+  --button-bg-hover: #2a2a2a;
+  --button-fg: #fdfcfa;
+  --focus: #0b0b0b;
   --install-bg: var(--paper);
   --install-fg: var(--ink);
   --install-border: var(--line);
   --code-bg: var(--paper-2);
   --code-fg: var(--ink);
-  --code-comment: var(--ink-soft);
-  --code-prompt: var(--green-text);
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+  --code-comment: var(--muted);
+  --code-prompt: var(--ink);
+  --serif: var(--font-editorial-serif), Georgia, "Times New Roman", serif;
+  --body:
+    var(--font-editorial-body), system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --sans:
+    var(--font-editorial-body), system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
   --mono:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
-    monospace;
+    var(--font-editorial-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
   --measure: 1040px;
   --radius: 12px;
 }
@@ -71,7 +81,7 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   font-size: 17px;
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -89,7 +99,7 @@ h3 {
 }
 
 a {
-  color: var(--green-text);
+  color: var(--ink);
   text-underline-offset: 3px;
 }
 
@@ -112,8 +122,8 @@ main:focus-visible {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--green) 35%, var(--paper));
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .sr-only {

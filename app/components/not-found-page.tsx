@@ -11,15 +11,19 @@ export default function NotFoundPage({
   const home = homeHref(locale);
 
   return (
-    <main id="content" tabIndex={-1} className="status-page wrap">
-      <p className="status-kicker">{copy.eyebrow}</p>
+    <main
+      id="content"
+      tabIndex={-1}
+      className="ed-status ed-wrap ed-wrap--narrow"
+    >
+      <p className="ed-eyebrow">{copy.eyebrow}</p>
       <h1>{copy.heading}</h1>
       <p>{copy.body}</p>
-      <div className="status-actions">
-        <Link className="btn btn-primary" href={home}>
+      <div className="ed-actions">
+        <Link className="ed-btn" href={home}>
           {copy.home}
         </Link>
-        <Link className="btn btn-ghost" href={`${home}docs/`}>
+        <Link className="ed-btn ed-btn--ghost" href={`${home}docs/`}>
           {copy.docs}
         </Link>
       </div>
